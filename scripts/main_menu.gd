@@ -57,14 +57,15 @@ func _build_dashboard() -> void:
 	_add_feature_card(Rect2(350, 384, 310, 150), "04  /  CAREER", "YOUR JOURNEY", "Build your cricket legacy.", "COMING SOON", Color("#e4b84e"), Callable(self, "_on_career_pressed"))
 
 	var hero := _add_panel(self, Rect2(684, 143, 560, 391), Color("#0d2940"), Color("#1e5870"))
+	hero.clip_contents = true
 	_add_label(hero, "SEASON 01  •  RISE OF A CHAMPION", Rect2(26, 22, 500, 28), 14, CYAN, true)
 	_add_label(hero, "OWN THE", Rect2(28, 82, 480, 62), 43, WHITE, true)
 	_add_label(hero, "CREASE.", Rect2(28, 132, 480, 70), 54, ORANGE, true)
 	_add_label(hero, "Every ball is a new chance.\nMake your moment count.", Rect2(32, 218, 330, 54), 18, MUTED, false)
 	var hero_art := TextureRect.new()
 	hero_art.texture = load("res://assets/hero_cricketer.svg")
-	hero_art.position = Vector2(345, 62)
-	hero_art.size = Vector2(190, 220)
+	hero_art.position = Vector2(365, 78)
+	hero_art.size = Vector2(170, 205)
 	hero_art.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 	hero_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hero.add_child(hero_art)
@@ -88,15 +89,17 @@ func _build_dashboard() -> void:
 
 func _add_feature_card(rect: Rect2, eyebrow: String, heading: String, description: String, action: String, accent: Color, callback: Callable) -> void:
 	var card := _add_panel(self, rect, PANEL, accent)
+	card.clip_contents = true
 	var stripe := ColorRect.new()
 	stripe.color = accent
 	stripe.position = Vector2(0, 0)
 	stripe.size = Vector2(6, rect.size.y)
 	card.add_child(stripe)
-	_add_label(card, eyebrow, Rect2(18, 12, rect.size.x - 32, 22), 11, accent, true)
-	_add_label(card, heading, Rect2(18, 42, rect.size.x - 32, 42), 23, WHITE, true)
-	_add_label(card, description, Rect2(18, 84, rect.size.x - 32, 34), 13, MUTED, false)
-	var action_button := _make_button(action, Rect2(18, rect.size.y - 48, minf(rect.size.x - 36, 180), 36), callback, card)
+	_add_label(card, eyebrow, Rect2(18, 10, rect.size.x - 32, 20), 10, accent, true)
+	var compact := rect.size.y < 170.0
+	_add_label(card, heading, Rect2(18, 34, rect.size.x - 32, 36), 21 if compact else 23, WHITE, true)
+	_add_label(card, description, Rect2(18, 72 if compact else 82, rect.size.x - 32, 24 if compact else 34), 12 if compact else 13, MUTED, false)
+	var action_button := _make_button(action, Rect2(18, rect.size.y - (39 if compact else 48), minf(rect.size.x - 36, 180), 30 if compact else 36), callback, card)
 	_style_button(action_button, accent, accent.lightened(0.15), NAVY)
 
 func _add_panel(parent: Control, rect: Rect2, fill: Color, border_color: Color) -> Panel:
