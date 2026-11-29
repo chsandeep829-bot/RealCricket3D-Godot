@@ -9,6 +9,7 @@ config/description="Original 3D cricket game for Android."
 
 [autoload]
 MatchSession="*res://scripts/match_session.gd"
+AudioManager="*res://scripts/audio_manager.gd"
 
 [display]
 window/size/viewport_width=1280
