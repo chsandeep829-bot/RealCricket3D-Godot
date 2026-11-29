@@ -53,31 +53,26 @@ horizontal_alignment = 1
 layout_mode = 2
 custom_minimum_size = Vector2(0, 52)
 text = "QUICK MATCH"
-pressed.connect(Callable(get_node(".."), "_on_quick_match_pressed"))
 
 [node name="Practice" type="Button" parent="Content"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 52)
 text = "PRACTICE"
-pressed.connect(Callable(get_node(".."), "_on_practice_pressed"))
 
 [node name="Tournament" type="Button" parent="Content"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 46)
 text = "TOURNAMENT"
-pressed.connect(Callable(get_node(".."), "_on_tournament_pressed"))
 
 [node name="Career" type="Button" parent="Content"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 46)
 text = "CAREER"
-pressed.connect(Callable(get_node(".."), "_on_career_pressed"))
 
 [node name="Settings" type="Button" parent="Content"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 42)
 text = "SETTINGS"
-pressed.connect(Callable(get_node(".."), "_on_settings_pressed"))
 
 [node name="StatusLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
