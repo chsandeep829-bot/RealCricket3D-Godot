@@ -12,7 +12,9 @@
 - [x] Wicket, crease and player-position blockouts
 - [x] Separate Loft, Stroke, Push and Leave buttons
 - [x] Swipe-based directional batting input
-- [x] Basic ball rigid-body movement and prototype run classification
+- [x] Reusable cricket-ball physics component
+- [x] Bowling line/pace variation and a defined batting contact window
+- [x] Timing-quality feedback that affects shot power and prototype run classification
 - [ ] Tune batting timing, ball delivery, collision, bounce and score rules through gameplay tests
 - [ ] Visual inspection in Godot editor and on an Android device
 
@@ -29,4 +31,4 @@
 - [ ] Performance profiling and release QA
 
 ## Quality policy
-A successful import or APK build is not proof of complete gameplay. Each phase must be tested. Missing assets or features must be reported honestly. Procedural primitives and capsule figures are temporary blockout assets and must not be represented as final art.
+A successful import or APK build is not proof of complete gameplay. Each phase must be tested. Procedural primitives and capsule figures are temporary blockout assets and must not be represented as final art.
