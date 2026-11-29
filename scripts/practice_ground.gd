@@ -131,8 +131,9 @@ func _runs_from_distance(distance: float, quality: float) -> int:
 
 func _spawn_ball() -> void:
 	delivery_number += 1
-	ball = RigidBody3D.new() as CricketBall
-	ball.set_script(BALL_SCRIPT)
+	var new_ball := RigidBody3D.new()
+	new_ball.set_script(BALL_SCRIPT)
+	ball = new_ball as CricketBall
 	ball.name = "CricketBall"
 	var line_offset := [0.0, -0.28, 0.28, 0.12, -0.12][(delivery_number - 1) % 5]
 	var pace := [5.8, 6.5, 5.4, 6.1][(delivery_number - 1) % 4]
