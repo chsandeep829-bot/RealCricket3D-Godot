@@ -61,7 +61,13 @@ func _build_dashboard() -> void:
 	_add_label(hero, "OWN THE", Rect2(28, 82, 480, 62), 43, WHITE, true)
 	_add_label(hero, "CREASE.", Rect2(28, 132, 480, 70), 54, ORANGE, true)
 	_add_label(hero, "Every ball is a new chance.\nMake your moment count.", Rect2(32, 218, 330, 54), 18, MUTED, false)
-	_add_label(hero, "🏏", Rect2(360, 82, 150, 150), 92, WHITE, true)
+	var hero_art := TextureRect.new()
+	hero_art.texture = load("res://assets/hero_cricketer.svg")
+	hero_art.position = Vector2(345, 62)
+	hero_art.size = Vector2(190, 220)
+	hero_art.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	hero_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hero.add_child(hero_art)
 	var hero_button := _make_button("START YOUR INNINGS  →", Rect2(30, 306, 290, 52), Callable(self, "_on_quick_match_pressed"), hero)
 	_style_button(hero_button, ORANGE, Color("#ff984f"), NAVY)
 	_add_label(hero, "ORIGINAL GAME • ORIGINAL IDENTITY", Rect2(335, 326, 205, 24), 11, MUTED, true)
