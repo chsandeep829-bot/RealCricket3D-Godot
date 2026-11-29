@@ -1,0 +1,12 @@
+# Godot generated files
+.godot/
+.import/
+.export/
+.export_templates/
+*.translation
+
+# Android signing material
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
