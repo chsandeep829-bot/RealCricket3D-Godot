@@ -3,25 +3,28 @@
 ## Completed foundation
 - [x] Godot 4 project configuration and repository structure
 - [x] Main menu scene and shared match session
-- [x] Initial practice-ground scene with touch/mouse shot prototype
+- [x] Initial 3D practice-ground scene with touch/mouse input
 - [x] Headless Godot import and startup validation in GitHub Actions
 
-## Current milestone: 3D environment blockout
+## Current prototype milestones
 - [x] Procedural boundary, four-sided seating tiers and grandstand roofs
-- [x] Floodlight towers and scoreboard geometry
+- [x] Floodlight towers and scoreboard blockout geometry
 - [x] Wicket, crease and player-position blockouts
-- [ ] Visual inspection in Godot editor and Android device
-- [ ] Replace all greybox geometry with original, licensed art assets
+- [x] Separate Loft, Stroke, Push and Leave buttons
+- [x] Swipe-based directional batting input
+- [x] Basic ball rigid-body movement and prototype run classification
+- [ ] Tune batting timing, ball delivery, collision, bounce and score rules through gameplay tests
+- [ ] Visual inspection in Godot editor and on an Android device
 
 ## Remaining milestones
 - [ ] Production player models, skeletons, materials and animation library
-- [ ] Bat, ball, stumps and equipment as proper reusable assets
-- [ ] Bowling delivery, ball trajectory, bounce, swing and spin
-- [ ] Batting timing, shot selection, footwork and shot-direction system
+- [ ] Production bat, ball, stumps and equipment assets
+- [ ] Bowling delivery, ball trajectory, bounce, swing and spin systems
+- [ ] Complete batting timing, shot selection, footwork and shot-direction system
 - [ ] Fielding AI, catches, throws, run-outs and wicketkeeping
-- [ ] Match rules, overs, innings, extras, scorecard and commentary
+- [ ] Full match rules, overs, innings, extras, scorecard and commentary
 - [ ] Quick Match, Tournament, Career and Practice progression
-- [ ] Audio, crowd ambience, UI feedback and presentation
+- [ ] Audio, crowd ambience, UI feedback and broadcast presentation
 - [ ] Android export workflow, signed release and physical-device testing
 - [ ] Performance profiling and release QA
 
