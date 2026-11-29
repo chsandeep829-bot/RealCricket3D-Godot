@@ -1,0 +1,70 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/practice_ground.gd" id="1"]
+
+[node name="PracticeGround" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -25, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 8.5, 13)
+rotation_degrees = Vector3(-25, 0, 0)
+current = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.12, 0)
+mesh = SubResource("Plane_1")
+
+[node name="Pitch" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.01, 0)
+mesh = SubResource("Pitch_1")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="ScoreLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 560.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 24
+text = "SCORE  0/0     BALLS  0"
+
+[node name="MessageLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 68.0
+offset_right = 700.0
+offset_bottom = 104.0
+text = "Tap the screen to play a prototype shot."
+
+[node name="BackButton" type="Button" parent="HUD"]
+offset_left = 1080.0
+offset_top = 20.0
+offset_right = 1240.0
+offset_bottom = 72.0
+text = "MAIN MENU"
+pressed.connect(Callable(get_node(".."), "_on_back_pressed"))
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.35, 0.62, 0.84, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.72, 0.78, 0.86, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="PlaneMesh" id="Plane_1"]
+size = Vector2(40, 40)
+
+[sub_resource type="StandardMaterial3D" id="GroundMat"]
+albedo_color = Color(0.12, 0.38, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="Pitch_1"]
+size = Vector3(3, 0.12, 18)
