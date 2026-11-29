@@ -89,18 +89,24 @@ func _build_wickets() -> void:
         _box(self, "CreaseLine", Vector3(0, 0.09, end_z + (0.9 if end_z < 0 else -0.9)), Vector3(3.2, 0.025, 0.08), WHITE)
 
 func _build_player_blockouts() -> void:
-    # Capsule figures are explicitly temporary scale/position guides.
-    _capsule_blockout("BatterBlockout", Vector3(0.0, 0.95, 7.0), Color(0.12, 0.32, 0.78))
-    _capsule_blockout("BowlerBlockout", Vector3(0.0, 0.95, -7.0), Color(0.78, 0.2, 0.14))
-    _box(self, "BatBlockout", Vector3(0.48, 0.85, 7.0), Vector3(0.12, 1.1, 0.22), Color(0.62, 0.38, 0.16))
+    # Procedural articulated players replace the original single-capsule stand-ins.
+    _add_player("Batter", Vector3(0.0, 0.0, 7.0), Color("#ff7417"), 180.0)
+    _add_player("Bowler", Vector3(0.0, 0.0, -7.0), Color("#16a6c2"), 0.0)
+    var fielder_positions: Array[Vector3] = [
+        Vector3(-8.0, 0.0, -4.0), Vector3(8.0, 0.0, -4.0),
+        Vector3(-10.0, 0.0, 4.0), Vector3(10.0, 0.0, 4.0),
+        Vector3(-5.0, 0.0, -11.0), Vector3(5.0, 0.0, -11.0),
+        Vector3(-5.0, 0.0, 11.0), Vector3(5.0, 0.0, 11.0)
+    ]
+    for i in range(fielder_positions.size()):
+        _add_player("Fielder%d" % (i + 1), fielder_positions[i], Color("#16a6c2"), 0.0)
 
-func _capsule_blockout(node_name: String, position: Vector3, color: Color) -> void:
-    var figure := MeshInstance3D.new()
-    figure.name = node_name
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.34
-    capsule.height = 1.8
-    figure.mesh = capsule
-    figure.position = position
-    figure.material_override = _material(color)
-    add_child(figure)
+func _add_player(player_name: String, player_position: Vector3, kit: Color, facing: float) -> void:
+    var player := Node3D.new()
+    player.name = player_name
+    player.set_script(load("res://scripts/cricketer_model.gd"))
+    player.set("role", "Batter" if player_name == "Batter" else "Fielder")
+    player.set("kit_color", kit)
+    player.position = player_position
+    player.rotation_degrees.y = facing
+    add_child(player)
