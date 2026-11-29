@@ -12,6 +12,9 @@ func configure_delivery(start_position: Vector3, initial_velocity: Vector3, line
 	continuous_cd = true
 	contact_monitor = true
 	max_contacts_reported = 4
+	mass = 0.156
+	gravity_scale = 1.0
+	can_sleep = false
 	var physics_material := PhysicsMaterial.new()
 	physics_material.bounce = 0.42
 	physics_material.friction = 0.48
@@ -19,14 +22,18 @@ func configure_delivery(start_position: Vector3, initial_velocity: Vector3, line
 	delivery_started_at = Time.get_ticks_msec() / 1000.0
 
 func is_in_batting_zone() -> bool:
-	return delivery_active and global_position.z >= contact_min_z and global_position.z <= contact_max_z
+	if not delivery_active:
+		return false
+	var p := global_position
+	return p.z >= contact_min_z and p.z <= contact_max_z and absf(p.x) <= 0.9 and p.y >= 0.28 and p.y <= 1.5
 
 func timing_quality() -> float:
 	if not is_in_batting_zone():
 		return 0.25
 	var center := (contact_min_z + contact_max_z) * 0.5
 	var error := absf(global_position.z - center) / ((contact_max_z - contact_min_z) * 0.5)
-	return clampf(1.0 - error * 0.65, 0.35, 1.0)
+	var line_penalty := clampf(1.0 - absf(global_position.x) * 0.22, 0.72, 1.0)
+	return clampf((1.0 - error * 0.65) * line_penalty, 0.35, 1.0)
 
 func play_shot(direction: Vector3, power: float) -> float:
 	var quality := timing_quality()
