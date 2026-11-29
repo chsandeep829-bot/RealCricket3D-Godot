@@ -4,6 +4,11 @@ extends Control
 
 func _ready() -> void:
     get_viewport().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+    $Content/QuickMatch.pressed.connect(_on_quick_match_pressed)
+    $Content/Practice.pressed.connect(_on_practice_pressed)
+    $Content/Tournament.pressed.connect(_on_tournament_pressed)
+    $Content/Career.pressed.connect(_on_career_pressed)
+    $Content/Settings.pressed.connect(_on_settings_pressed)
 
 func _on_quick_match_pressed() -> void:
     _open_match("quick")
@@ -27,4 +32,7 @@ func _open_match(mode: String) -> void:
         push_error("Missing scene: res://scenes/practice_ground.tscn")
         return
     MatchSession.mode = mode
+    MatchSession.runs = 0
+    MatchSession.wickets = 0
+    MatchSession.balls = 0
     get_tree().change_scene_to_packed(scene)
