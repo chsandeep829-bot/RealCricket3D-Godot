@@ -5,6 +5,8 @@ extends Node3D
 
 const BALL_SCRIPT = preload("res://scripts/cricket_ball.gd")
 const BATTER_POSITION := Vector3(0.0, 0.0, 7.0)
+const MAX_INNINGS_BALLS := 120
+const WICKET_LINE_Z := 8.35
 
 var ball: CricketBall
 var delivery_active := false
@@ -13,11 +15,18 @@ var tracking_swipe := false
 var delivery_number := 0
 var last_shot_quality := 0.0
 var innings_finished := false
-const MAX_INNINGS_BALLS := 120
-const WICKET_LINE_Z := 8.35
+var delivery_resolving := false
+
+func _ready() -> void:
+	$HUD/ShotControls/Loft.pressed.connect(_on_loft_pressed)
+	$HUD/ShotControls/Stroke.pressed.connect(_on_stroke_pressed)
+	$HUD/ShotControls/Push.pressed.connect(_on_push_pressed)
+	$HUD/ShotControls/Leave.pressed.connect(_on_leave_pressed)
+	_update_score()
+	_spawn_ball()
 
 func _physics_process(_delta: float) -> void:
-	if innings_finished or not delivery_active or not is_instance_valid(ball):
+	if innings_finished or delivery_resolving or not delivery_active or not is_instance_valid(ball):
 		return
 	var p: Vector3 = ball.global_position
 	if p.z >= WICKET_LINE_Z and absf(p.x) <= 0.42 and p.y <= 1.12:
@@ -30,14 +39,6 @@ func _physics_process(_delta: float) -> void:
 		ball.mark_as_dead()
 		message_label.text = "Dot ball — beaten by the delivery."
 		_resolve_delivery(false, 0.0, false)
-
-func _ready() -> void:
-	$HUD/ShotControls/Loft.pressed.connect(_on_loft_pressed)
-	$HUD/ShotControls/Stroke.pressed.connect(_on_stroke_pressed)
-	$HUD/ShotControls/Push.pressed.connect(_on_push_pressed)
-	$HUD/ShotControls/Leave.pressed.connect(_on_leave_pressed)
-	_update_score()
-	_spawn_ball()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -97,12 +98,12 @@ func _play_shot(shot_type: String, swipe_delta: Vector2) -> void:
 		_:
 			lift = 0.38
 			power = 9.0
-
 	if swipe_delta != Vector2.ZERO:
 		lift = clampf(lift + (-swipe_delta.y / 700.0), 0.12, 1.0)
 
 	var direction := Vector3(horizontal, lift, -1.0).normalized()
 	last_shot_quality = ball.play_shot(direction, power)
+	AudioManager.play_effect("bat")
 	var batter := get_node_or_null("StadiumGenerator/Batter")
 	if batter != null and batter.has_method("play_batting_swing"):
 		batter.call("play_batting_swing")
@@ -115,9 +116,13 @@ func _play_shot(shot_type: String, swipe_delta: Vector2) -> void:
 	_resolve_delivery(true, last_shot_quality, false)
 
 func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) -> void:
+	if delivery_resolving:
+		return
+	delivery_resolving = true
 	await get_tree().create_timer(1.8 if was_hit else 1.0).timeout
 	if was_wicket:
 		MatchSession.wickets += 1
+		AudioManager.play_effect("wicket")
 		message_label.text = "WICKET! %d down." % MatchSession.wickets
 	elif was_hit and is_instance_valid(ball):
 		var travel := Vector2(
@@ -128,8 +133,10 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else _runs_from_distance(travel, quality)
 		MatchSession.runs += runs
 		if runs == 6:
+			AudioManager.play_effect("boundary")
 			message_label.text = "SIX! The ball clears the boundary."
 		elif runs == 4:
+			AudioManager.play_effect("boundary")
 			message_label.text = "FOUR! The ball reaches the boundary."
 		else:
 			message_label.text = "%d run(s) recorded." % runs
@@ -142,8 +149,10 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	if MatchSession.wickets >= 10 or MatchSession.balls >= MAX_INNINGS_BALLS:
 		innings_finished = true
 		message_label.text = "INNINGS COMPLETE  •  FINAL SCORE: %d/%d" % [MatchSession.runs, MatchSession.wickets]
+		delivery_resolving = false
 		return
 	await get_tree().create_timer(0.45).timeout
+	delivery_resolving = false
 	_spawn_ball()
 
 func _runs_from_distance(distance: float, quality: float) -> int:
@@ -188,6 +197,7 @@ func _spawn_ball() -> void:
 	ball.add_child(collision)
 	add_child(ball)
 	delivery_active = true
+	AudioManager.play_effect("delivery")
 	message_label.text = "Delivery %d — time your shot in the batting zone." % delivery_number
 
 func _update_score() -> void:
