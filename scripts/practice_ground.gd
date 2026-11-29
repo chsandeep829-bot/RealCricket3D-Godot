@@ -138,6 +138,8 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		elif runs == 4:
 			AudioManager.play_effect("boundary")
 			message_label.text = "FOUR! The ball reaches the boundary."
+		elif runs == 0:
+			message_label.text = "Dot ball — the shot did not travel far enough."
 		else:
 			message_label.text = "%d run(s) recorded." % runs
 	else:
@@ -156,16 +158,16 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	_spawn_ball()
 
 func _runs_from_distance(distance: float, quality: float) -> int:
+	# Early prototype run estimate: a short defensive contact can correctly score zero.
+	# Boundary runs are resolved separately from the ball's actual boundary position.
 	var effective_distance := distance * lerpf(0.55, 1.0, quality)
-	if effective_distance >= 16.0:
-		return 6
-	if effective_distance >= 12.0:
-		return 4
-	if effective_distance >= 8.0:
+	if effective_distance >= 10.0:
 		return 3
-	if effective_distance >= 5.0:
+	if effective_distance >= 7.0:
 		return 2
-	return 1
+	if effective_distance >= 3.5:
+		return 1
+	return 0
 
 func _spawn_ball() -> void:
 	if innings_finished:
