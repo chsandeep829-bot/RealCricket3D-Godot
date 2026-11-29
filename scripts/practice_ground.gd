@@ -27,7 +27,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			swipe_start = event.position
 			tracking_swipe = true
 		elif tracking_swipe:
-			var swipe_delta := event.position - swipe_start
+			var swipe_delta: Vector2 = event.position - swipe_start
 			tracking_swipe = false
 			if swipe_delta.length() > 35.0:
 				_play_shot("stroke", swipe_delta)
@@ -36,7 +36,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			swipe_start = event.position
 			tracking_swipe = true
 		elif tracking_swipe:
-			var swipe_delta := event.position - swipe_start
+			var swipe_delta: Vector2 = event.position - swipe_start
 			tracking_swipe = false
 			if swipe_delta.length() > 35.0:
 				_play_shot("stroke", swipe_delta)
