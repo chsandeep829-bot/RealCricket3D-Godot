@@ -32,3 +32,9 @@
 
 ## Quality policy
 A successful import or APK build is not proof of complete gameplay. Each phase must be tested. Procedural primitives and capsule figures are temporary blockout assets and must not be represented as final art.
+
+
+## Latest interface and gameplay fixes
+- Explicit `float` types added to bowling line and pace selection to prevent Godot inference errors.
+- Main menu card spacing and hero-art clipping refined for the 1280×720 landscape dashboard.
+- The current GitHub Actions validation covers Godot project import, headless startup, and source packaging; it is not an Android APK build.
