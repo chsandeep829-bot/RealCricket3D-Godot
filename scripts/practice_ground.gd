@@ -135,8 +135,8 @@ func _spawn_ball() -> void:
 	new_ball.set_script(BALL_SCRIPT)
 	ball = new_ball as CricketBall
 	ball.name = "CricketBall"
-	var line_offset := [0.0, -0.28, 0.28, 0.12, -0.12][(delivery_number - 1) % 5]
-	var pace := [5.8, 6.5, 5.4, 6.1][(delivery_number - 1) % 4]
+	var line_offset: float = [0.0, -0.28, 0.28, 0.12, -0.12][(delivery_number - 1) % 5]
+	var pace: float = [5.8, 6.5, 5.4, 6.1][(delivery_number - 1) % 4]
 	ball.configure_delivery(Vector3(line_offset, 0.78, 4.7), Vector3(0.0, 0.0, pace), line_offset)
 
 	var mesh := MeshInstance3D.new()
