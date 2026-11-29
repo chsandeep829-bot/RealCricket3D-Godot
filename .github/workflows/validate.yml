@@ -1,0 +1,37 @@
+name: Godot Project Validation
+
+on:
+  push:
+    branches: [main, ai-development]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+
+      - name: Validate project import
+        run: godot --headless --editor --path . --quit
+
+      - name: Run project
+        run: godot --headless --path . --quit-after 5
+
+      - name: Package source project
+        run: |
+          zip -r REAL-CRICKET-3D-GODOT-source.zip . \
+            -x ".git/*" ".godot/*" ".github/*"
+      - name: Upload source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-cricket-3d-godot-source
+          path: REAL-CRICKET-3D-GODOT-source.zip
