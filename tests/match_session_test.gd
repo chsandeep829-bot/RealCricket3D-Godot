@@ -1,31 +1,38 @@
 extends SceneTree
 
+var failed := false
+
 func _initialize() -> void:
 	call_deferred("_run_tests")
+
+func _expect(condition: bool, description: String) -> void:
+	if not condition:
+		failed = true
+		push_error("FAILED: " + description)
 
 func _run_tests() -> void:
 	var session = load("res://scripts/match_session.gd").new()
 
-	assert(session.batter_names.size() == 11)
-	assert(session.batter_for_slot(0) == 0)
-	assert(session.batter_for_slot(1) == 1)
-	assert(session.replace_dismissed_batter(0) == 2)
-	assert(session.batter_for_slot(0) == 2)
-	assert(session.replace_dismissed_batter(1) == 3)
-	assert(session.batter_for_slot(1) == 3)
-	assert(session.is_bowled_dismissal_allowed("none", false))
-	assert(not session.is_bowled_dismissal_allowed("no_ball", false))
-	assert(not session.is_bowled_dismissal_allowed("none", true))
-	assert(not session.is_bowled_dismissal_allowed("no_ball", true))
+	_expect(session.batter_names.size() == 11, "eleven-player roster")
+	_expect(session.batter_for_slot(0) == 0, "opening striker slot")
+	_expect(session.batter_for_slot(1) == 1, "opening non-striker slot")
+	_expect(session.replace_dismissed_batter(0) == 2, "first incoming batter")
+	_expect(session.batter_for_slot(0) == 2, "incoming batter occupies dismissed slot")
+	_expect(session.replace_dismissed_batter(1) == 3, "second incoming batter")
+	_expect(session.batter_for_slot(1) == 3, "second incoming batter occupies slot")
+	_expect(session.is_bowled_dismissal_allowed("none", false), "normal delivery allows bowled")
+	_expect(not session.is_bowled_dismissal_allowed("no_ball", false), "no-ball prevents bowled")
+	_expect(not session.is_bowled_dismissal_allowed("none", true), "free hit prevents bowled")
+	_expect(not session.is_bowled_dismissal_allowed("no_ball", true), "no-ball free-hit combination")
 
 	session.format = "T10"
-	assert(session.overs_limit() == 10)
+	_expect(session.overs_limit() == 10, "T10 over limit")
 	session.format = "T20"
-	assert(session.overs_limit() == 20)
+	_expect(session.overs_limit() == 20, "T20 over limit")
 	session.format = "ODI"
-	assert(session.overs_limit() == 50)
+	_expect(session.overs_limit() == 50, "ODI over limit")
 	session.format = "TEST"
-	assert(session.overs_limit() == 90)
+	_expect(session.overs_limit() == 90, "prototype Test over limit")
 
 	session.reset_match()
 	session.runs = 126
@@ -40,25 +47,30 @@ func _run_tests() -> void:
 	session.delivery_log = ["1", ".", "4", "W"]
 	session.begin_second_innings()
 
-	assert(session.first_innings_runs == 126)
-	assert(session.first_innings_wickets == 4)
-	assert(session.first_innings_balls == 113)
-	assert(session.first_innings_extras == 8)
-	assert(session.first_innings_batter_runs[0] == 72 and session.first_innings_batter_runs[1] == 41)
-	assert(session.first_innings_batter_balls[0] == 58 and session.first_innings_batter_balls[1] == 39)
-	assert(session.first_innings_batter_runs.size() == 11)
-	assert(session.first_innings_delivery_log == ["1", ".", "4", "W"])
-	assert(session.target == 127)
-	assert(session.innings == 2)
-	assert(session.runs == 0 and session.wickets == 0 and session.balls == 0)
-	assert(session.wides == 0 and session.no_balls == 0 and session.byes == 0 and session.leg_byes == 0)
-	assert(session.batter_runs.size() == 11 and session.batter_balls.size() == 11)
-	assert(session.batter_slot_indices == [0, 1] and session.next_batter_index == 2)
-	assert(session.delivery_log.is_empty())
+	_expect(session.first_innings_runs == 126, "first innings total preserved")
+	_expect(session.first_innings_wickets == 4, "first innings wickets preserved")
+	_expect(session.first_innings_balls == 113, "first innings balls preserved")
+	_expect(session.first_innings_extras == 8, "first innings extras preserved")
+	_expect(session.first_innings_batter_runs[0] == 72 and session.first_innings_batter_runs[1] == 41, "first innings batter runs preserved")
+	_expect(session.first_innings_batter_balls[0] == 58 and session.first_innings_batter_balls[1] == 39, "first innings batter balls preserved")
+	_expect(session.first_innings_batter_runs.size() == 11, "full first innings batting card preserved")
+	_expect(session.first_innings_delivery_log == ["1", ".", "4", "W"], "first innings delivery log preserved")
+	_expect(session.target == 127, "chase target")
+	_expect(session.innings == 2, "second innings state")
+	_expect(session.runs == 0 and session.wickets == 0 and session.balls == 0, "second innings totals reset")
+	_expect(session.wides == 0 and session.no_balls == 0 and session.byes == 0 and session.leg_byes == 0, "second innings extras reset")
+	_expect(session.batter_runs.size() == 11 and session.batter_balls.size() == 11, "second innings full batting card")
+	_expect(session.batter_slot_indices == [0, 1] and session.next_batter_index == 2, "second innings batting order reset")
+	_expect(session.delivery_log.is_empty(), "second innings delivery log reset")
 
 	session.reset_match()
-	assert(session.innings == 1 and session.target == 0)
-	assert(session.first_innings_batter_runs.size() == 11 and session.first_innings_batter_runs[0] == 0)
-	assert(session.first_innings_delivery_log.is_empty())
-	print("MatchSession tests passed.")
-	quit()
+	_expect(session.innings == 1 and session.target == 0, "new match reset")
+	_expect(session.first_innings_batter_runs.size() == 11 and session.first_innings_batter_runs[0] == 0, "new match scorecard reset")
+	_expect(session.first_innings_delivery_log.is_empty(), "new match delivery log reset")
+
+	if failed:
+		push_error("MatchSession tests failed.")
+		quit(1)
+	else:
+		print("MatchSession tests passed.")
+		quit(0)
