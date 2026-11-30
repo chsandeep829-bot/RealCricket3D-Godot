@@ -482,7 +482,6 @@ func _finish_match(chased_successfully: bool) -> void:
 	live_ball = false
 	if is_instance_valid(ball):
 		ball.queue_free()
-	var winner := MatchSession.team_b if chased_successfully else MatchSession.team_a
 	var result := "%s win by %d wicket(s)!" % [MatchSession.team_b, 10 - MatchSession.wickets] if chased_successfully else "%s win by %d run(s)!" % [MatchSession.team_a, MatchSession.first_innings_runs - MatchSession.runs]
 	if MatchSession.runs == MatchSession.first_innings_runs and not chased_successfully:
 		result = "Match tied!"
