@@ -8,6 +8,7 @@ var _front_arm: Node3D
 var _other_arm: Node3D
 var _bat: MeshInstance3D
 var _bat_area: Area3D
+var _sweet_spot: Marker3D
 
 signal bat_contact(body: Node3D)
 
@@ -60,6 +61,10 @@ func _build_player() -> void:
 		bat_mesh.size = Vector3(0.16, 1.0, 0.07)
 		_bat = _part(self, bat_mesh, Vector3(0.35, 0.92, 0.12), _mat(Color("#c99a55")))
 		_bat.rotation.z = deg_to_rad(-18.0)
+		_sweet_spot = Marker3D.new()
+		_sweet_spot.name = "SweetSpot"
+		_sweet_spot.position = Vector3(0.0, 0.12, 0.05)
+		_bat.add_child(_sweet_spot)
 		# A temporary physical contact volume follows the bat during the swing.
 		_bat_area = Area3D.new()
 		_bat_area.name = "BatContactArea"
@@ -74,6 +79,12 @@ func _build_player() -> void:
 		_bat_area.add_child(bat_collision)
 		_bat_area.body_entered.connect(_on_bat_body_entered)
 		_part(self, SphereMesh.new(), Vector3(0.39, 1.40, 0.02), pads, Vector3(0.20, 0.14, 0.17))
+		var batting_controller := Node.new()
+		batting_controller.name = "BattingController"
+		batting_controller.set_script(load("res://scripts/batting_controller.gd"))
+		batting_controller.set("batter", self)
+		batting_controller.set("sweet_spot", _sweet_spot)
+		add_child(batting_controller)
 	else:
 		_front_arm = Node3D.new()
 		_front_arm.position = Vector3(0.38, 1.58, 0)
@@ -84,6 +95,10 @@ func _build_player() -> void:
 		add_child(_other_arm)
 		_part(_other_arm, _capsule(0.10, 0.72), Vector3(0.0, -0.24, 0), skin).rotation.z = deg_to_rad(-12.0)
 		_part(self, BoxMesh.new(), Vector3(0, 0.10, 0), dark, Vector3(0.65, 0.18, 0.9))
+
+
+func get_sweet_spot() -> Marker3D:
+	return _sweet_spot
 
 
 func play_bowling_delivery() -> void:
