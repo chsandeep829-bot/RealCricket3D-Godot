@@ -23,6 +23,15 @@ var bowler_wickets: int = 0
 var first_innings_bowler_legal_balls: int = 0
 var first_innings_bowler_runs_conceded: int = 0
 var first_innings_bowler_wickets: int = 0
+var bowler_names := ["Bowler 01", "Bowler 02", "Bowler 03", "Bowler 04", "Bowler 05", "Bowler 06", "Bowler 07", "Bowler 08", "Bowler 09", "Bowler 10", "Bowler 11"]
+var bowler_balls := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var bowler_runs := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var bowler_wicket_figures := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var first_innings_bowler_balls := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var first_innings_bowler_runs := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var first_innings_bowler_wicket_figures := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var active_bowler_index: int = 0
+var previous_over_bowler_index: int = -1
 var first_innings_extras: int = 0
 var batter_names := ["Batter 01", "Batter 02", "Batter 03", "Batter 04", "Batter 05", "Batter 06", "Batter 07", "Batter 08", "Batter 09", "Batter 10", "Batter 11"]
 var batter_runs := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -72,11 +81,53 @@ func is_bowler_wicket(dismissal_type: String) -> bool:
 	return dismissal_type != "Run out"
 
 func record_bowling_delivery(runs_conceded: int, legal_delivery: bool, bowler_wicket: bool) -> void:
-	bowler_runs_conceded += maxi(0, runs_conceded)
+	var safe_runs := maxi(0, runs_conceded)
+	bowler_runs_conceded += safe_runs
 	if legal_delivery:
 		bowler_legal_balls += 1
+		bowler_balls[active_bowler_index] += 1
+	bowler_runs[active_bowler_index] += safe_runs
 	if bowler_wicket:
 		bowler_wickets += 1
+		bowler_wicket_figures[active_bowler_index] += 1
+
+func bowling_quota() -> int:
+	match format:
+		"T10":
+			return 2
+		"T20":
+			return 4
+		"ODI":
+			return 10
+		_:
+			return 18
+
+func select_next_bowler() -> int:
+	if bowler_names.is_empty():
+		return -1
+	previous_over_bowler_index = active_bowler_index
+	var next_index := -1
+	for offset in range(1, bowler_names.size() + 1):
+		var candidate := (active_bowler_index + offset) % bowler_names.size()
+		if candidate == previous_over_bowler_index:
+			continue
+		if int(bowler_balls[candidate] / 6) >= bowling_quota():
+			continue
+		next_index = candidate
+		break
+	if next_index >= 0:
+		active_bowler_index = next_index
+	return next_index
+
+func bowler_scorecard(first_innings: bool = false) -> String:
+	var balls_array := first_innings_bowler_balls if first_innings else bowler_balls
+	var runs_array := first_innings_bowler_runs if first_innings else bowler_runs
+	var wickets_array := first_innings_bowler_wicket_figures if first_innings else bowler_wicket_figures
+	var entries: Array[String] = []
+	for index in range(bowler_names.size()):
+		if balls_array[index] > 0 or runs_array[index] > 0 or wickets_array[index] > 0:
+			entries.append("%s %d.%d-%d-%d" % [bowler_names[index], int(balls_array[index] / 6), balls_array[index] % 6, runs_array[index], wickets_array[index]])
+	return PackedStringArray(entries).join(" | ") if not entries.is_empty() else "No bowling figures"
 
 func bowler_overs_text(first_innings: bool = false) -> String:
 	var balls_bowled := first_innings_bowler_legal_balls if first_innings else bowler_legal_balls
@@ -113,6 +164,14 @@ func reset_match() -> void:
 	first_innings_bowler_legal_balls = 0
 	first_innings_bowler_runs_conceded = 0
 	first_innings_bowler_wickets = 0
+	bowler_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	bowler_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	bowler_wicket_figures = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	first_innings_bowler_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	first_innings_bowler_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	first_innings_bowler_wicket_figures = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	active_bowler_index = 0
+	previous_over_bowler_index = -1
 	batter_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	batter_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	first_innings_batter_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -132,6 +191,9 @@ func begin_second_innings() -> void:
 	first_innings_bowler_legal_balls = bowler_legal_balls
 	first_innings_bowler_runs_conceded = bowler_runs_conceded
 	first_innings_bowler_wickets = bowler_wickets
+	first_innings_bowler_balls = bowler_balls.duplicate()
+	first_innings_bowler_runs = bowler_runs.duplicate()
+	first_innings_bowler_wicket_figures = bowler_wicket_figures.duplicate()
 	first_innings_extras = wides + no_balls + byes + leg_byes
 	first_innings_batter_runs = batter_runs.duplicate()
 	first_innings_batter_balls = batter_balls.duplicate()
@@ -151,6 +213,11 @@ func begin_second_innings() -> void:
 	bowler_legal_balls = 0
 	bowler_runs_conceded = 0
 	bowler_wickets = 0
+	bowler_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	bowler_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	bowler_wicket_figures = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	active_bowler_index = 0
+	previous_over_bowler_index = -1
 	batter_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	batter_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	batter_slot_indices = [0, 1]
