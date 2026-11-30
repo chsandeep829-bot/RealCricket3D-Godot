@@ -44,6 +44,10 @@ var run_out_batter_slot := -1
 var free_hit_active := false
 
 func _ready() -> void:
+	var pitch_body := get_node_or_null("GroundBody")
+	if pitch_body is StaticBody3D:
+		pitch_body.add_to_group("pitch")
+		pitch_body.set_meta("pitch_type", "flat")
 	$HUD/ShotControls/Loft.pressed.connect(_on_loft_pressed)
 	$HUD/ShotControls/Stroke.pressed.connect(_on_stroke_pressed)
 	$HUD/ShotControls/Push.pressed.connect(_on_push_pressed)
