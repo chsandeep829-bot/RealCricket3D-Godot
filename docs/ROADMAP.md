@@ -48,7 +48,7 @@
 - [x] Preserve first-innings batter figures for the final result
 - [x] Credit bat runs correctly when a no-ball is struck
 - [x] Add automated MatchSession tests for format limits, innings reset, extras, batter figures, delivery-log preservation and free-hit bowled restrictions
-- [ ] Validate extras, free-hit restrictions and incoming-batter transitions through full automated ball-by-ball match simulation
+- [ ] Validate extras, free-hit restrictions, incoming-batter transitions and bowling figures through full automated ball-by-ball match simulation
 
 ## Graphics and audio
 - [ ] Production-quality artist-made player models, skeleton rigs and animation library
@@ -94,3 +94,8 @@ The match session now records compact delivery notation for each resolved ball (
 ## Eleven-player batting-order foundation
 
 The match session now maintains an eleven-entry batting scorecard, maps the two on-field batting positions to player indices, and selects the next unused batter when the current striker is dismissed. Innings transitions preserve all first-innings batting figures and reset the incoming-batter pointer for the chasing side. The 3D scene still renders only the two active batter models; full eleven-player presentation, dismissal-end attribution for run-outs, and complete bowling/fielding statistics remain outstanding.
+
+
+## Bowling figures foundation
+
+The active bowler now receives prototype figures for legal balls, runs conceded and credited wickets. Wides and no-balls do not count as legal balls; bye and leg-bye runs are excluded from bowler runs conceded; run-outs are not credited as bowler wickets. First-innings figures are snapshotted at the innings break. The current build has one active bowler identity, so bowling rotation and per-player figures for a full bowling XI remain future work.
