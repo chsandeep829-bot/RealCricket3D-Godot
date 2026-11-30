@@ -38,6 +38,7 @@ var keeper_collected := false
 var bowling_sequence_active := false
 var delivery_extra_type := "none"
 var delivery_striker_index := 0
+var delivery_striker_slot := 0
 var free_hit_active := false
 
 func _ready() -> void:
@@ -215,6 +216,9 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		else:
 			message_label.text = "BOWLED! The delivery hits the stumps — %d down." % (MatchSession.wickets + 1)
 		MatchSession.wickets += 1
+		var incoming_batter := MatchSession.replace_dismissed_batter(delivery_striker_slot)
+		if incoming_batter >= 0:
+			message_label.text += " %s comes in." % MatchSession.batter_names[incoming_batter]
 		AudioManager.play_effect("wicket")
 		if delivery_extra_type == "no_ball":
 			MatchSession.runs += 1
@@ -295,7 +299,8 @@ func _spawn_ball() -> void:
 	if innings_finished or match_finished:
 		return
 	delivery_number += 1
-	delivery_striker_index = MatchSession.striker_index
+	delivery_striker_slot = MatchSession.striker_index
+	delivery_striker_index = MatchSession.batter_for_slot(delivery_striker_slot)
 	swing_pending = false
 	swing_used = false
 	live_ball = false
@@ -410,6 +415,15 @@ func _delivery_notation(runs_scored: int, wicket: bool) -> String:
 	if runs_scored == 0:
 		return "."
 	return str(runs_scored)
+
+func _format_batter_scorecard(runs: Array, balls_faced: Array) -> String:
+	var entries: Array[String] = []
+	for index in range(MatchSession.batter_names.size()):
+		if balls_faced[index] > 0 or runs[index] > 0:
+			entries.append("%s %d (%d)" % [MatchSession.batter_names[index], runs[index], balls_faced[index]])
+	if entries.is_empty():
+		return "No batting figures"
+	return ", ".join(entries)
 
 func _recent_ball_log(entries: Array[String]) -> String:
 	var recent: Array[String] = []
@@ -587,7 +601,7 @@ func _finish_match(chased_successfully: bool) -> void:
 	var extras := MatchSession.wides + MatchSession.no_balls + MatchSession.byes + MatchSession.leg_byes
 	score_label.text = "FINAL  %s %d/%d (%s)  |  %s %d/%d (%s)" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.first_innings_wickets, first_overs, MatchSession.team_b, MatchSession.runs, MatchSession.wickets, second_overs]
 	message_label.text += "\n%s extras: %d  |  %s extras: %d (WD %d, NB %d, B %d, LB %d)" % [MatchSession.team_a, MatchSession.first_innings_extras, MatchSession.team_b, extras, MatchSession.wides, MatchSession.no_balls, MatchSession.byes, MatchSession.leg_byes]
-	message_label.text += "\n%s batters: %d (%d), %d (%d)  |  %s batters: %d (%d), %d (%d)" % [MatchSession.team_a, MatchSession.first_innings_batter_runs[0], MatchSession.first_innings_batter_balls[0], MatchSession.first_innings_batter_runs[1], MatchSession.first_innings_batter_balls[1], MatchSession.team_b, MatchSession.batter_runs[0], MatchSession.batter_balls[0], MatchSession.batter_runs[1], MatchSession.batter_balls[1]]
+	message_label.text += "\n%s batting: %s  |  %s batting: %s" % [MatchSession.team_a, _format_batter_scorecard(MatchSession.first_innings_batter_runs, MatchSession.first_innings_batter_balls), MatchSession.team_b, _format_batter_scorecard(MatchSession.batter_runs, MatchSession.batter_balls)]
 	message_label.text += "\n%s last balls: %s  |  %s last balls: %s" % [MatchSession.team_a, _recent_ball_log(MatchSession.first_innings_delivery_log), MatchSession.team_b, _recent_ball_log(MatchSession.delivery_log)]
 
 
