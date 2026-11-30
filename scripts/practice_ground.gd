@@ -218,6 +218,12 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	elif delivery_extra_type == "no_ball":
 		MatchSession.runs += 1
 		message_label.text = "NO-BALL! One extra run — next legal ball is a free hit."
+	elif keeper_collected and delivery_extra_type == "bye":
+		MatchSession.runs += 1
+		message_label.text = "BYE! The ball passes the bat and one bye is awarded."
+	elif keeper_collected and delivery_extra_type == "leg_bye":
+		MatchSession.runs += 1
+		message_label.text = "LEG-BYE! One run is awarded after the ball passes the batter."
 	elif keeper_collected:
 		message_label.text = "KEEPER COLLECTS — no run completed."
 	elif was_hit and is_instance_valid(ball):
@@ -286,6 +292,12 @@ func _spawn_ball() -> void:
 		line_offset = 1.2
 	elif delivery_number % 17 == 0:
 		delivery_extra_type = "no_ball"
+	elif delivery_number % 23 == 0:
+		delivery_extra_type = "bye"
+		line_offset = 0.48
+	elif delivery_number % 29 == 0:
+		delivery_extra_type = "leg_bye"
+		line_offset = -0.48
 	var variation: float = [0.0, 0.7, -0.35, 0.4][(delivery_number - 1) % 4]
 	var pace: float = 11.0 + variation
 	if bowling_style == "swing":
@@ -318,6 +330,10 @@ func _spawn_ball() -> void:
 		message_label.text = "WIDE delivery — outside the batter's reach."
 	elif delivery_extra_type == "no_ball":
 		message_label.text = "NO-BALL delivery — extra run and free hit next ball."
+	elif delivery_extra_type == "bye":
+		message_label.text = "BYE opportunity — let the ball pass through to the keeper."
+	elif delivery_extra_type == "leg_bye":
+		message_label.text = "LEG-BYE opportunity — let the delivery pass the batter."
 	elif free_hit_active:
 		message_label.text = "FREE HIT — catches and bowled dismissals are disabled."
 	else:
