@@ -30,6 +30,9 @@ var swing_pending := false
 var swing_used := false
 var pending_shot_direction := Vector3.ZERO
 var pending_shot_power := 0.0
+var bowling_style := "pace"
+var bowler: Node3D
+var bowling_sequence_active := false
 
 func _ready() -> void:
 	$HUD/ShotControls/Loft.pressed.connect(_on_loft_pressed)
@@ -52,8 +55,12 @@ func _ready() -> void:
 		if child is Node3D and String(child.name).begins_with("Fielder"):
 			fielders.append(child)
 	$HUD/RunButton.pressed.connect(_on_run_pressed)
+	$HUD/PaceButton.pressed.connect(_on_pace_pressed)
+	$HUD/SwingButton.pressed.connect(_on_swing_pressed)
+	$HUD/SpinButton.pressed.connect(_on_spin_pressed)
+	bowler = get_node_or_null("StadiumGenerator/Bowler")
 	_update_score()
-	_spawn_ball()
+	_start_bowling_sequence()
 
 func _physics_process(_delta: float) -> void:
 	if innings_finished or delivery_resolving or not delivery_active or not is_instance_valid(ball):
@@ -214,7 +221,7 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		return
 	await get_tree().create_timer(0.45).timeout
 	delivery_resolving = false
-	_spawn_ball()
+	_start_bowling_sequence()
 
 	# Non-boundary runs now count only after both batters complete a crease-to-crease run.
 
@@ -235,8 +242,14 @@ func _spawn_ball() -> void:
 	ball = new_ball as CricketBall
 	ball.name = "CricketBall"
 	var line_offset: float = [0.0, -0.28, 0.28, 0.12, -0.12][(delivery_number - 1) % 5]
-	var pace: float = [5.8, 6.5, 5.4, 6.1][(delivery_number - 1) % 4]
-	ball.configure_delivery(Vector3(line_offset, 0.78, 4.7), Vector3(0.0, 0.0, pace), line_offset)
+	var variation: float = [0.0, 0.7, -0.35, 0.4][(delivery_number - 1) % 4]
+	var pace: float = 11.0 + variation
+	if bowling_style == "swing":
+		pace = 9.8 + variation
+	elif bowling_style == "spin":
+		pace = 7.6 + variation * 0.5
+	var curve_direction := -1.0 if delivery_number % 2 == 0 else 1.0
+	ball.configure_delivery(Vector3(line_offset, 2.1, -1.5), Vector3(0.0, 0.0, pace), line_offset, bowling_style, curve_direction)
 
 	var mesh := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
@@ -258,6 +271,37 @@ func _spawn_ball() -> void:
 	delivery_active = true
 	AudioManager.play_effect("delivery")
 	message_label.text = "Delivery %d — time your shot in the batting zone." % delivery_number
+
+func _start_bowling_sequence() -> void:
+	if bowling_sequence_active or innings_finished:
+		return
+	bowling_sequence_active = true
+	delivery_active = false
+	if is_instance_valid(bowler):
+		bowler.position = Vector3(-1.4, 0.0, -11.0)
+		await get_tree().create_timer(0.18).timeout
+		var run_up := create_tween()
+		run_up.set_trans(Tween.TRANS_SINE)
+		run_up.set_ease(Tween.EASE_IN_OUT)
+		run_up.tween_property(bowler, "position", Vector3(-0.45, 0.0, -1.9), 0.82)
+		await run_up.finished
+		if bowler.has_method("play_bowling_delivery"):
+			bowler.call("play_bowling_delivery")
+		await get_tree().create_timer(0.18).timeout
+	bowling_sequence_active = false
+	_spawn_ball()
+
+func _on_pace_pressed() -> void:
+	bowling_style = "pace"
+	message_label.text = "Bowling style set to PACE."
+
+func _on_swing_pressed() -> void:
+	bowling_style = "swing"
+	message_label.text = "Bowling style set to SWING."
+
+func _on_spin_pressed() -> void:
+	bowling_style = "spin"
+	message_label.text = "Bowling style set to SPIN."
 
 func _update_score() -> void:
 	var completed_overs: int = int(MatchSession.balls / 6)
