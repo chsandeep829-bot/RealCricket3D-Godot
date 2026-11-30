@@ -36,6 +36,8 @@ var bowler: Node3D
 var wicketkeeper: Node3D
 var keeper_collected := false
 var bowling_sequence_active := false
+var delivery_extra_type := "none"
+var free_hit_active := false
 
 func _ready() -> void:
 	$HUD/ShotControls/Loft.pressed.connect(_on_loft_pressed)
@@ -70,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 	if innings_finished or match_finished or delivery_resolving or not delivery_active or not is_instance_valid(ball):
 		return
 	var p: Vector3 = ball.global_position
-	if p.z >= WICKET_LINE_Z and absf(p.x) <= 0.42 and p.y <= 1.12:
+	if delivery_extra_type != "no_ball" and p.z >= WICKET_LINE_Z and absf(p.x) <= 0.42 and p.y <= 1.12:
 		delivery_active = false
 		ball.mark_as_dead()
 		message_label.text = "BOWLED! The ball hits the stumps."
@@ -208,13 +210,22 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 			message_label.text = "BOWLED! The delivery hits the stumps — %d down." % (MatchSession.wickets + 1)
 		MatchSession.wickets += 1
 		AudioManager.play_effect("wicket")
+	elif delivery_extra_type == "wide":
+		MatchSession.runs += 1
+		message_label.text = "WIDE! One extra run — this delivery does not count."
 	elif keeper_collected:
-		message_label.text = "KEEPER COLLECTS — no run completed."
+		if delivery_extra_type == "no_ball":
+			MatchSession.runs += 1
+			message_label.text = "NO-BALL! One extra run — next legal ball is a free hit."
+		else:
+			message_label.text = "KEEPER COLLECTS — no run completed."
 	elif was_hit and is_instance_valid(ball):
 		var at_boundary: bool = absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0
 		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else completed_runs
-		MatchSession.runs += runs
-		if runs == 6:
+		MatchSession.runs += runs + (1 if delivery_extra_type == "no_ball" else 0)
+		if delivery_extra_type == "no_ball":
+			message_label.text = "NO-BALL + %d run(s)! Next legal ball is a free hit." % runs
+		elif runs == 6:
 			AudioManager.play_effect("boundary")
 			message_label.text = "SIX! The ball clears the boundary."
 		elif runs == 4:
@@ -228,7 +239,12 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 			message_label.text = "%d run(s) recorded." % runs
 	else:
 		message_label.text = "Dot ball — no runs."
-	MatchSession.balls += 1
+	if delivery_extra_type != "wide" and delivery_extra_type != "no_ball":
+		MatchSession.balls += 1
+	if delivery_extra_type == "no_ball":
+		free_hit_active = true
+	elif delivery_extra_type != "wide":
+		free_hit_active = false
 	_update_score()
 	if is_instance_valid(ball):
 		ball.queue_free()
@@ -263,6 +279,12 @@ func _spawn_ball() -> void:
 	ball = new_ball as CricketBall
 	ball.name = "CricketBall"
 	var line_offset: float = [0.0, -0.28, 0.28, 0.12, -0.12][(delivery_number - 1) % 5]
+	delivery_extra_type = "none"
+	if delivery_number % 11 == 0:
+		delivery_extra_type = "wide"
+		line_offset = 1.2
+	elif delivery_number % 17 == 0:
+		delivery_extra_type = "no_ball"
 	var variation: float = [0.0, 0.7, -0.35, 0.4][(delivery_number - 1) % 4]
 	var pace: float = 11.0 + variation
 	if bowling_style == "swing":
@@ -291,7 +313,14 @@ func _spawn_ball() -> void:
 	add_child(ball)
 	delivery_active = true
 	AudioManager.play_effect("delivery")
-	message_label.text = "Delivery %d — time your shot in the batting zone." % delivery_number
+	if delivery_extra_type == "wide":
+		message_label.text = "WIDE delivery — outside the batter's reach."
+	elif delivery_extra_type == "no_ball":
+		message_label.text = "NO-BALL delivery — extra run and free hit next ball."
+	elif free_hit_active:
+		message_label.text = "FREE HIT — catches and bowled dismissals are disabled."
+	else:
+		message_label.text = "Delivery %d — time your shot in the batting zone." % delivery_number
 
 func _start_bowling_sequence() -> void:
 	if bowling_sequence_active or innings_finished:
@@ -393,7 +422,7 @@ func _start_fielding_chase() -> void:
 		var horizontal_distance := Vector2(closest_fielder.global_position.x - ball.global_position.x, closest_fielder.global_position.z - ball.global_position.z).length()
 		var ball_height := ball.global_position.y
 		var ball_speed := ball.linear_velocity.length()
-		if horizontal_distance <= 1.35 and ball_height >= 1.15 and ball_height <= 3.4 and ball_speed <= 13.5:
+		if not free_hit_active and delivery_extra_type != "no_ball" and horizontal_distance <= 1.35 and ball_height >= 1.15 and ball_height <= 3.4 and ball_speed <= 13.5:
 			fielding_caught = true
 			fielding_ball_collected = true
 			ball.linear_velocity = Vector3.ZERO
