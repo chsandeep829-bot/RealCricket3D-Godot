@@ -129,5 +129,5 @@ func strike(ball: CricketBall) -> Dictionary:
 func reset() -> void:
 	swing_active = false
 	joystick_input = Vector2.ZERO
-timing = Timing.PERFECT
+	timing = Timing.PERFECT
 	shot_launch_bias = 0.35
