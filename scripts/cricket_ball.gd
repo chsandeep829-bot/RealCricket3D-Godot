@@ -128,10 +128,16 @@ func _on_body_entered(body: Node) -> void:
 		_:
 			pitch_type = PitchType.FLAT
 
+	call_deferred("_apply_pitch_contact_response")
+
+
+func _apply_pitch_contact_response() -> void:
+	if not is_inside_tree():
+		return
 	_apply_pitch_material()
 
-	# Add a small lateral response from spin/seam at impact. The physics
-	# solver handles the vertical bounce using the material restitution.
+	# Add a small lateral response from spin/seam after the contact callback.
+	# The physics solver handles the vertical bounce using material restitution.
 	var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 	if horizontal_velocity.length_squared() > 0.01:
 		var side_axis := Vector3.UP.cross(horizontal_velocity.normalized())
