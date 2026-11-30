@@ -36,8 +36,10 @@ func switch_to(index: int, instant := false) -> void:
 		return
 
 	var previous := active_camera
+	var destination_position := next_camera.global_position
+	var destination_rotation := next_camera.global_rotation
+	next_camera.global_transform = previous.global_transform
 	active_camera = next_camera
-	active_camera.global_transform = previous.global_transform
 	active_camera.current = true
 
 	_transition_tween = create_tween()
@@ -45,8 +47,14 @@ func switch_to(index: int, instant := false) -> void:
 	_transition_tween.set_ease(Tween.EASE_IN_OUT)
 	_transition_tween.tween_property(
 		active_camera,
-		"global_transform",
-		next_camera.global_transform,
+		"global_position",
+		destination_position,
+		transition_duration
+	)
+	_transition_tween.parallel().tween_property(
+		active_camera,
+		"global_rotation",
+		destination_rotation,
 		transition_duration
 	)
 
