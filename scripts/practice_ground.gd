@@ -14,6 +14,11 @@ var non_striker: Node3D
 var live_ball := false
 var running_between_wickets := false
 var completed_runs := 0
+var fielders: Array[Node3D] = []
+var fielding_started := false
+var fielding_ball_collected := false
+var run_out_on_delivery := false
+var run_tween: Tween
 var delivery_active := false
 var swipe_start := Vector2.ZERO
 var tracking_swipe := false
@@ -43,6 +48,9 @@ func _ready() -> void:
 	non_striker.rotation_degrees.y = 0.0
 	$StadiumGenerator.add_child(non_striker)
 	non_striker.connect("bat_contact", Callable(self, "_on_bat_contact"))
+	for child in $StadiumGenerator.get_children():
+		if child is Node3D and String(child.name).begins_with("Fielder"):
+			fielders.append(child)
 	$HUD/RunButton.pressed.connect(_on_run_pressed)
 	_update_score()
 	_spawn_ball()
@@ -152,6 +160,7 @@ func _on_bat_contact(body: Node3D) -> void:
 	last_shot_quality = ball.timing_quality()
 	ball.play_shot(pending_shot_direction, pending_shot_power)
 	AudioManager.play_effect("bat")
+	_start_fielding_chase()
 	if last_shot_quality >= 0.82:
 		message_label.text = "Perfect timing — clean bat contact!"
 	elif last_shot_quality >= 0.58:
@@ -168,10 +177,10 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	while running_between_wickets:
 		await get_tree().process_frame
 	live_ball = false
-	if was_wicket:
+	if was_wicket or run_out_on_delivery:
 		MatchSession.wickets += 1
 		AudioManager.play_effect("wicket")
-		message_label.text = "WICKET! %d down." % MatchSession.wickets
+		message_label.text = "RUN OUT! Fielder breaks the wicket — %d down." % MatchSession.wickets
 	elif was_hit and is_instance_valid(ball):
 		var at_boundary: bool = absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0
 		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else completed_runs
@@ -182,8 +191,10 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		elif runs == 4:
 			AudioManager.play_effect("boundary")
 			message_label.text = "FOUR! The ball reaches the boundary."
+		elif fielding_ball_collected:
+			message_label.text = "FIELDed! %d run(s) completed before the pickup." % runs
 		elif runs == 0:
-			message_label.text = "Dot ball — the shot did not travel far enough."
+			message_label.text = "Dot ball — no completed run."
 		else:
 			message_label.text = "%d run(s) recorded." % runs
 	else:
@@ -212,6 +223,9 @@ func _spawn_ball() -> void:
 	live_ball = false
 	running_between_wickets = false
 	completed_runs = 0
+	fielding_started = false
+	fielding_ball_collected = false
+	run_out_on_delivery = false
 	var new_ball := RigidBody3D.new()
 	new_ball.set_script(BALL_SCRIPT)
 	ball = new_ball as CricketBall
@@ -247,25 +261,72 @@ func _update_score() -> void:
 	score_label.text = "RC3D  %d/%d     OVERS  %d.%d / 20" % [MatchSession.runs, MatchSession.wickets, completed_overs, balls_in_over]
 
 func _on_run_pressed() -> void:
-	if not live_ball or delivery_resolving or running_between_wickets or completed_runs >= 2:
+	if not live_ball or running_between_wickets or completed_runs >= 2 or fielding_ball_collected:
 		return
 	if not is_instance_valid(striker) or not is_instance_valid(non_striker):
 		return
 	running_between_wickets = true
 	message_label.text = "RUN! Both batters are sprinting for the opposite crease."
-	var tween := create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(striker, "position", Vector3(0.0, 0.0, -7.0), 0.95)
-	tween.tween_property(non_striker, "position", Vector3(0.0, 0.0, 7.0), 0.95)
-	tween.tween_property(striker, "rotation_degrees:y", 0.0, 0.95)
-	tween.tween_property(non_striker, "rotation_degrees:y", 180.0, 0.95)
-	await tween.finished
+	run_tween = create_tween()
+	run_tween.set_parallel(true)
+	run_tween.tween_property(striker, "position", Vector3(0.0, 0.0, -7.0), 0.95)
+	run_tween.tween_property(non_striker, "position", Vector3(0.0, 0.0, 7.0), 0.95)
+	run_tween.tween_property(striker, "rotation_degrees:y", 0.0, 0.95)
+	run_tween.tween_property(non_striker, "rotation_degrees:y", 180.0, 0.95)
+	await run_tween.finished
+	if run_out_on_delivery:
+		running_between_wickets = false
+		return
 	var previous_striker := striker
 	striker = non_striker
 	non_striker = previous_striker
 	completed_runs += 1
 	running_between_wickets = false
 	message_label.text = "%d run(s) completed. Tap RUN again to attempt another." % completed_runs
+
+func _start_fielding_chase() -> void:
+	if fielding_started or fielders.is_empty() or not is_instance_valid(ball):
+		return
+	fielding_started = true
+	await get_tree().create_timer(0.32).timeout
+	if not live_ball or not is_instance_valid(ball):
+		return
+	var ball_position := ball.global_position
+	var closest_fielder: Node3D
+	var closest_distance := INF
+	for fielder in fielders:
+		if not is_instance_valid(fielder):
+			continue
+		var distance := Vector2(fielder.global_position.x - ball_position.x, fielder.global_position.z - ball_position.z).length()
+		if distance < closest_distance:
+			closest_distance = distance
+			closest_fielder = fielder
+	if closest_fielder == null:
+		return
+	var predicted := ball.global_position + ball.linear_velocity * 0.45
+	predicted.x = clampf(predicted.x, -14.0, 14.0)
+	predicted.z = clampf(predicted.z, -14.0, 14.0)
+	predicted.y = 0.0
+	if closest_fielder.global_position.distance_to(predicted) > 0.2:
+		closest_fielder.look_at(Vector3(predicted.x, closest_fielder.global_position.y + 1.0, predicted.z), Vector3.UP)
+	var chase_time := clampf(closest_fielder.global_position.distance_to(predicted) / 7.0, 0.55, 1.65)
+	var chase := create_tween()
+	chase.tween_property(closest_fielder, "global_position", predicted, chase_time)
+	await chase.finished
+	if not live_ball or not is_instance_valid(ball):
+		return
+	var pickup_distance := Vector2(closest_fielder.global_position.x - ball.global_position.x, closest_fielder.global_position.z - ball.global_position.z).length()
+	if pickup_distance <= 2.6 and ball.global_position.y <= 2.2:
+		fielding_ball_collected = true
+		ball.linear_velocity = Vector3.ZERO
+		ball.angular_velocity = Vector3.ZERO
+		ball.freeze = true
+		if running_between_wickets:
+			run_out_on_delivery = true
+			message_label.text = "RUN OUT CHANCE! Fielder has collected the ball."
+		else:
+			live_ball = false
+			message_label.text = "FIELDER COLLECTS! Ball returned to the wicket."
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
