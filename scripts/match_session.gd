@@ -11,6 +11,13 @@ var wickets: int = 0
 var balls: int = 0
 var first_innings_runs: int = 0
 var target: int = 0
+var wides: int = 0
+var no_balls: int = 0
+var byes: int = 0
+var leg_byes: int = 0
+var first_innings_wickets: int = 0
+var first_innings_balls: int = 0
+var first_innings_extras: int = 0
 
 func overs_limit() -> int:
 	match format:
@@ -30,9 +37,23 @@ func reset_match() -> void:
 	balls = 0
 	first_innings_runs = 0
 	target = 0
+	wides = 0
+	no_balls = 0
+	byes = 0
+	leg_byes = 0
+	first_innings_wickets = 0
+	first_innings_balls = 0
+	first_innings_extras = 0
 
 func begin_second_innings() -> void:
 	first_innings_runs = runs
+	first_innings_wickets = wickets
+	first_innings_balls = balls
+	first_innings_extras = wides + no_balls + byes + leg_byes
+	wides = 0
+	no_balls = 0
+	byes = 0
+	leg_byes = 0
 	target = first_innings_runs + 1
 	innings = 2
 	runs = 0
