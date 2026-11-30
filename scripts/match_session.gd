@@ -26,6 +26,9 @@ var striker_index: int = 0
 var delivery_log: Array[String] = []
 var first_innings_delivery_log: Array[String] = []
 
+func is_bowled_dismissal_allowed(extra_type: String, free_hit: bool) -> bool:
+	return extra_type != "no_ball" and not free_hit
+
 func overs_limit() -> int:
 	match format:
 		"T10":
