@@ -278,10 +278,11 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		message_label.text = "Dot ball — no runs."
 	var delivery_runs: int = MatchSession.runs - runs_before_delivery
 	var delivery_wicket: bool = MatchSession.wickets > wickets_before_delivery
-	var non_bowler_extra := 1 if keeper_collected and (delivery_extra_type == "bye" or delivery_extra_type == "leg_bye") else 0
-	var conceded_runs: int = maxi(0, delivery_runs - non_bowler_extra)
-	var legal_delivery: bool = delivery_extra_type != "wide" and delivery_extra_type != "no_ball"
-	var bowler_wicket: bool = delivery_wicket and not run_out_on_delivery
+	var bye_runs := 1 if keeper_collected and delivery_extra_type == "bye" else 0
+	var leg_bye_runs := 1 if keeper_collected and delivery_extra_type == "leg_bye" else 0
+	var conceded_runs: int = MatchSession.bowler_conceded_runs(delivery_runs, bye_runs, leg_bye_runs)
+	var legal_delivery: bool = MatchSession.is_legal_bowling_delivery(delivery_extra_type)
+	var bowler_wicket: bool = delivery_wicket and MatchSession.is_bowler_wicket(dismissal_type)
 	MatchSession.record_bowling_delivery(conceded_runs, legal_delivery, bowler_wicket)
 	var notation := _delivery_notation(delivery_runs, delivery_wicket)
 	MatchSession.delivery_log.append(notation)
