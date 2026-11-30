@@ -22,7 +22,9 @@
 - [x] Procedurally generated looping crowd ambience with a crowd-volume toggle API
 - [x] Swing-window bat collision volume and bat-to-rigid-body overlap callback
 - [ ] Physically tuned bat impulse, shot-direction calibration and device-verified contact
-- [ ] Bowling run-up, release animation, seam/swing/spin controls
+- [x] Bowler run-up tween and release-arm animation hook (procedural blockout)
+- [x] Player-selectable pace, swing and spin delivery styles with distinct pace/curve behavior
+- [ ] Calibrate bowling physics, seam movement and spin bounce against Android playtests
 - [x] Second batter at the non-striker end and animated crease-to-crease run action
 - [x] Non-boundary runs count only after both batters complete the exchange
 - [x] Nearest fielder chases the struck ball and attempts a ground pickup
