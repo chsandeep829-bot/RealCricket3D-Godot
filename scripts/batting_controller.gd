@@ -9,7 +9,7 @@ enum Timing { EARLY, PERFECT, LATE }
 @export var batter: Node3D
 @export var sweet_spot: Marker3D
 @export var animation_tree: AnimationTree
-@export var sweet_spot_radius := 0.20
+@export var sweet_spot_radius := 0.48
 @export var base_power := 8.0
 @export var maximum_power := 23.0
 @export var edge_power_multiplier := 0.48
@@ -74,7 +74,7 @@ func strike(ball: CricketBall) -> Dictionary:
 		quality
 	) * timing_power
 
-	var forward := -batter.global_basis.z
+	var forward := batter.global_basis.z
 	var right := batter.global_basis.x
 	var horizontal := (
 		forward + right * (joystick_input.x + timing_lateral)
