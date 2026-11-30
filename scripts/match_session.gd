@@ -41,6 +41,9 @@ func is_bowled_dismissal_allowed(extra_type: String, free_hit: bool) -> bool:
 func batter_for_slot(slot: int) -> int:
 	return batter_slot_indices[clampi(slot, 0, 1)]
 
+func batter_slot_nearest_end(striker_z: float, non_striker_z: float, striker_slot: int, end_z: float) -> int:
+	return clampi(striker_slot, 0, 1) if absf(striker_z - end_z) <= absf(non_striker_z - end_z) else 1 - clampi(striker_slot, 0, 1)
+
 func replace_dismissed_batter(slot: int) -> int:
 	if next_batter_index >= batter_names.size():
 		return -1
