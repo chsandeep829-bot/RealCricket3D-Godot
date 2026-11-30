@@ -292,45 +292,51 @@ func _start_fielding_chase() -> void:
 	if fielding_started or fielders.is_empty() or not is_instance_valid(ball):
 		return
 	fielding_started = true
-	await get_tree().create_timer(0.32).timeout
+	await get_tree().create_timer(0.2).timeout
 	if not live_ball or not is_instance_valid(ball):
 		return
-	var ball_position := ball.global_position
 	var closest_fielder: Node3D
 	var closest_distance := INF
 	for fielder in fielders:
 		if not is_instance_valid(fielder):
 			continue
-		var distance := Vector2(fielder.global_position.x - ball_position.x, fielder.global_position.z - ball_position.z).length()
+		var distance := Vector2(fielder.global_position.x - ball.global_position.x, fielder.global_position.z - ball.global_position.z).length()
 		if distance < closest_distance:
 			closest_distance = distance
 			closest_fielder = fielder
 	if closest_fielder == null:
 		return
-	var predicted := ball.global_position + ball.linear_velocity * 0.45
-	predicted.x = clampf(predicted.x, -14.0, 14.0)
-	predicted.z = clampf(predicted.z, -14.0, 14.0)
-	predicted.y = 0.0
-	if closest_fielder.global_position.distance_to(predicted) > 0.2:
-		closest_fielder.look_at(Vector3(predicted.x, closest_fielder.global_position.y + 1.0, predicted.z), Vector3.UP)
-	var chase_time := clampf(closest_fielder.global_position.distance_to(predicted) / 7.0, 0.55, 1.65)
-	var chase := create_tween()
-	chase.tween_property(closest_fielder, "global_position", predicted, chase_time)
-	await chase.finished
-	if not live_ball or not is_instance_valid(ball):
-		return
-	var pickup_distance := Vector2(closest_fielder.global_position.x - ball.global_position.x, closest_fielder.global_position.z - ball.global_position.z).length()
-	if pickup_distance <= 2.6 and ball.global_position.y <= 2.2:
-		fielding_ball_collected = true
-		ball.linear_velocity = Vector3.ZERO
-		ball.angular_velocity = Vector3.ZERO
-		ball.freeze = true
-		if running_between_wickets:
-			run_out_on_delivery = true
-			message_label.text = "RUN OUT CHANCE! Fielder has collected the ball."
-		else:
-			live_ball = false
-			message_label.text = "FIELDER COLLECTS! Ball returned to the wicket."
+	var chase_elapsed := 0.0
+	while chase_elapsed < 2.55 and live_ball and is_instance_valid(ball):
+		if absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0:
+			return
+		var target := ball.global_position + ball.linear_velocity * 0.16
+		target.x = clampf(target.x, -14.0, 14.0)
+		target.z = clampf(target.z, -14.0, 14.0)
+		target.y = 0.0
+		var distance_to_target := closest_fielder.global_position.distance_to(target)
+		var step_time := clampf(distance_to_target / 8.0, 0.12, 0.28)
+		if distance_to_target > 0.2:
+			closest_fielder.look_at(Vector3(target.x, closest_fielder.global_position.y + 1.0, target.z), Vector3.UP)
+		var chase := create_tween()
+		chase.tween_property(closest_fielder, "global_position", target, step_time)
+		await chase.finished
+		chase_elapsed += step_time
+		if not live_ball or not is_instance_valid(ball):
+			return
+		var pickup_distance := Vector2(closest_fielder.global_position.x - ball.global_position.x, closest_fielder.global_position.z - ball.global_position.z).length()
+		if pickup_distance <= 1.65 and ball.global_position.y <= 1.8:
+			fielding_ball_collected = true
+			ball.linear_velocity = Vector3.ZERO
+			ball.angular_velocity = Vector3.ZERO
+			ball.freeze = true
+			if running_between_wickets:
+				run_out_on_delivery = true
+				message_label.text = "RUN OUT CHANCE! Fielder has collected the ball."
+			else:
+				live_ball = false
+				message_label.text = "FIELDER COLLECTS! Ball returned to the wicket."
+			return
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
