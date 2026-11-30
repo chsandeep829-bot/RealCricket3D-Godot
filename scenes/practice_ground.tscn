@@ -1,7 +1,8 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/practice_ground.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/stadium_generator.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/camera_manager.gd" id="3"]
 
 [node name="PracticeGround" type="Node3D"]
 script = ExtResource("1")
@@ -21,6 +22,31 @@ shadow_enabled = true
 position = Vector3(0, 8.5, 13)
 rotation_degrees = Vector3(-25, 0, 0)
 current = true
+
+[node name="CameraRig" type="Node3D" parent="."]
+
+[node name="BowlerRunUpCamera" type="Camera3D" parent="CameraRig"]
+position = Vector3(0, 7, -14)
+rotation_degrees = Vector3(-15, 180, 0)
+current = false
+
+[node name="BehindStumpsCamera" type="Camera3D" parent="CameraRig"]
+position = Vector3(0, 8.5, 13)
+rotation_degrees = Vector3(-25, 0, 0)
+current = false
+
+[node name="BallTrackingCamera" type="Camera3D" parent="CameraRig"]
+position = Vector3(0, 5, 4)
+rotation_degrees = Vector3(-20, 0, 0)
+current = false
+
+[node name="BoundaryChaseCamera" type="Camera3D" parent="CameraRig"]
+position = Vector3(8, 5, 6)
+rotation_degrees = Vector3(-20, -35, 0)
+current = false
+
+[node name="CameraManager" type="Node" parent="."]
+script = ExtResource("3")
 
 [node name="Ground" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.12, 0)
