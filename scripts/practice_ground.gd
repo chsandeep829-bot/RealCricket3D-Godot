@@ -45,6 +45,15 @@ var free_hit_active := false
 
 func _ready() -> void:
 	var pitch_body := get_node_or_null("GroundBody")
+	var camera_manager := get_node_or_null("CameraManager") as RC3DBroadcastCameraManager
+	if is_instance_valid(camera_manager):
+		camera_manager.cameras = [
+			get_node("CameraRig/BowlerRunUpCamera") as Camera3D,
+			get_node("CameraRig/BehindStumpsCamera") as Camera3D,
+			get_node("CameraRig/BallTrackingCamera") as Camera3D,
+			get_node("CameraRig/BoundaryChaseCamera") as Camera3D
+		]
+		camera_manager.switch_to(1, true)
 	if pitch_body is StaticBody3D:
 		pitch_body.add_to_group("pitch")
 		pitch_body.set_meta("pitch_type", "flat")
@@ -166,6 +175,17 @@ func _play_shot(shot_type: String, swipe_delta: Vector2) -> void:
 
 	pending_shot_direction = Vector3(horizontal, lift, -1.0).normalized()
 	pending_shot_power = power
+	var batting_controller := striker.get_node_or_null("BattingController") as RC3DBattingController if is_instance_valid(striker) else null
+	if is_instance_valid(batting_controller):
+		var center_z := (ball.contact_min_z + ball.contact_max_z) * 0.5
+		if ball.global_position.z < center_z - 0.25:
+			batting_controller.set_timing(RC3DBattingController.Timing.EARLY)
+		elif ball.global_position.z > center_z + 0.25:
+			batting_controller.set_timing(RC3DBattingController.Timing.LATE)
+		else:
+			batting_controller.set_timing(RC3DBattingController.Timing.PERFECT)
+		batting_controller.set_joystick_input(Vector2(horizontal, swipe_delta.y / 420.0))
+		batting_controller.begin_swing()
 	swing_pending = true
 	swing_used = true
 	if is_instance_valid(striker) and striker.has_method("play_batting_swing"):
@@ -177,6 +197,9 @@ func _play_shot(shot_type: String, swipe_delta: Vector2) -> void:
 	message_label.text = "Swing! Contact depends on the bat reaching the ball."
 	await get_tree().create_timer(0.48).timeout
 	if swing_pending and delivery_active:
+		var batting_controller := striker.get_node_or_null("BattingController") as RC3DBattingController if is_instance_valid(striker) else null
+		if is_instance_valid(batting_controller):
+			batting_controller.end_swing()
 		swing_pending = false
 		message_label.text = "Missed! The ball passed the bat."
 
@@ -190,8 +213,18 @@ func _on_bat_contact(body: Node3D) -> void:
 	live_ball = true
 	completed_runs = 0
 	last_shot_quality = ball.timing_quality()
-	ball.play_shot(pending_shot_direction, pending_shot_power)
+	var batting_controller := striker.get_node_or_null("BattingController") as RC3DBattingController if is_instance_valid(striker) else null
+	var shot_result: Dictionary = {}
+	if is_instance_valid(batting_controller):
+		shot_result = batting_controller.strike(ball)
+	if shot_result.get("hit", false):
+		last_shot_quality = float(shot_result.get("quality", last_shot_quality))
+	else:
+		ball.play_shot(pending_shot_direction, pending_shot_power)
 	AudioManager.play_effect("bat")
+	var camera_manager := get_node_or_null("CameraManager") as RC3DBroadcastCameraManager
+	if is_instance_valid(camera_manager):
+		camera_manager.show_ball_tracking(ball)
 	_start_fielding_chase()
 	if last_shot_quality >= 0.82:
 		message_label.text = "Perfect timing — clean bat contact!"
@@ -381,6 +414,9 @@ func _spawn_ball() -> void:
 	collision.shape = shape
 	ball.add_child(collision)
 	add_child(ball)
+	var camera_manager := get_node_or_null("CameraManager") as RC3DBroadcastCameraManager
+	if is_instance_valid(camera_manager):
+		camera_manager.show_behind_stumps()
 	delivery_active = true
 	AudioManager.play_effect("delivery")
 	if delivery_extra_type == "wide":
@@ -399,6 +435,9 @@ func _spawn_ball() -> void:
 func _start_bowling_sequence() -> void:
 	if bowling_sequence_active or innings_finished:
 		return
+	var camera_manager := get_node_or_null("CameraManager") as RC3DBroadcastCameraManager
+	if is_instance_valid(camera_manager):
+		camera_manager.show_bowler_run_up()
 	bowling_sequence_active = true
 	delivery_active = false
 	if is_instance_valid(bowler):
@@ -514,6 +553,10 @@ func _start_fielding_chase() -> void:
 		return
 	var chase_elapsed := 0.0
 	while chase_elapsed < 2.55 and live_ball and is_instance_valid(ball):
+		if absf(ball.global_position.x) >= 13.0 or absf(ball.global_position.z) >= 13.0:
+			var camera_manager := get_node_or_null("CameraManager") as RC3DBroadcastCameraManager
+			if is_instance_valid(camera_manager):
+				camera_manager.show_boundary_chase(ball)
 		if absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0:
 			return
 		var target := ball.global_position + ball.linear_velocity * 0.16
