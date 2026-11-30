@@ -11,6 +11,7 @@ class_name RC3DBroadcastCameraManager
 @export var tracking_smoothing := 5.0
 
 var active_camera: Camera3D
+var active_camera_index := -1
 var _transition_tween: Tween
 
 
@@ -32,6 +33,7 @@ func switch_to(index: int, instant := false) -> void:
 
 	if not is_instance_valid(active_camera) or instant:
 		active_camera = next_camera
+		active_camera_index = index
 		active_camera.current = true
 		return
 
@@ -40,6 +42,7 @@ func switch_to(index: int, instant := false) -> void:
 	var destination_rotation := next_camera.global_rotation
 	next_camera.global_transform = previous.global_transform
 	active_camera = next_camera
+	active_camera_index = index
 	active_camera.current = true
 
 	_transition_tween = create_tween()
@@ -62,8 +65,9 @@ func switch_to(index: int, instant := false) -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(active_camera):
 		return
-	if active_camera == tracking_camera() and is_instance_valid(tracking_target):
-		var target_position := tracking_target.global_position + tracking_offset
+	if (active_camera_index == tracking_camera_index or active_camera_index == 3) and is_instance_valid(tracking_target):
+		var offset := tracking_offset if active_camera_index == tracking_camera_index else Vector3(7.0, 5.0, 4.0)
+		var target_position := tracking_target.global_position + offset
 		var weight := 1.0 - exp(-tracking_smoothing * delta)
 		active_camera.global_position = active_camera.global_position.lerp(
 			target_position,
@@ -91,5 +95,7 @@ func show_ball_tracking(target: Node3D) -> void:
 	switch_to(tracking_camera_index)
 
 
-func show_boundary_chase() -> void:
+func show_boundary_chase(target: Node3D = null) -> void:
+	if is_instance_valid(target):
+		tracking_target = target
 	switch_to(3)
