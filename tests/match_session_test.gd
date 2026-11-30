@@ -42,6 +42,18 @@ func _run_tests() -> void:
 	_expect(session.is_bowler_wicket("Caught"), "caught credited to bowler")
 	_expect(not session.is_bowler_wicket("Run out"), "run out not credited to bowler")
 
+	session.reset_match()
+	_expect(session.bowler_names.size() == 11, "eleven-player bowling roster")
+	session.record_bowling_delivery(2, true, false)
+	session.record_bowling_delivery(1, false, false)
+	_expect(session.bowler_balls[0] == 1 and session.bowler_runs[0] == 3, "active bowler receives legal ball and runs")
+	_expect(session.select_next_bowler() == 1, "bowler rotates after over")
+	_expect(session.select_next_bowler() == 2, "bowler selection skips previous over bowler")
+	session.bowler_balls[3] = 24
+	session.active_bowler_index = 2
+	_expect(session.select_next_bowler() == 4, "bowler at quota is skipped")
+	_expect(session.bowler_scorecard().contains("Bowler 01 0.1-3-0"), "individual bowling card notation")
+
 	session.format = "T10"
 	_expect(session.overs_limit() == 10, "T10 over limit")
 	session.format = "T20"
