@@ -63,7 +63,7 @@ func _build_player() -> void:
 		_bat.rotation.z = deg_to_rad(-18.0)
 		_sweet_spot = Marker3D.new()
 		_sweet_spot.name = "SweetSpot"
-		_sweet_spot.position = Vector3(0.0, 0.12, 0.05)
+		_sweet_spot.position = Vector3(0.0, -0.20, 0.05)
 		_bat.add_child(_sweet_spot)
 		# A temporary physical contact volume follows the bat during the swing.
 		_bat_area = Area3D.new()
