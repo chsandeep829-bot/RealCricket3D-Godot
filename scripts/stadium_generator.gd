@@ -91,6 +91,7 @@ func _build_wickets() -> void:
 func _build_player_blockouts() -> void:
     # Procedural articulated players replace the original single-capsule stand-ins.
     _add_player("Batter", Vector3(0.0, 0.0, 7.0), Color("#ff7417"), 180.0)
+    _add_player("Wicketkeeper", Vector3(0.0, 0.0, 10.15), Color("#16a6c2"), 180.0)
     _add_player("Bowler", Vector3(-1.4, 0.0, -11.0), Color("#16a6c2"), 0.0)
     var fielder_positions: Array[Vector3] = [
         Vector3(-8.0, 0.0, -4.0), Vector3(8.0, 0.0, -4.0),
@@ -105,7 +106,7 @@ func _add_player(player_name: String, player_position: Vector3, kit: Color, faci
     var player := Node3D.new()
     player.name = player_name
     player.set_script(load("res://scripts/cricketer_model.gd"))
-    player.set("role", "Batter" if player_name == "Batter" else "Bowler" if player_name == "Bowler" else "Fielder")
+    player.set("role", "Batter" if player_name == "Batter" else "Bowler" if player_name == "Bowler" else "Wicketkeeper" if player_name == "Wicketkeeper" else "Fielder")
     player.set("kit_color", kit)
     player.position = player_position
     player.rotation_degrees.y = facing
