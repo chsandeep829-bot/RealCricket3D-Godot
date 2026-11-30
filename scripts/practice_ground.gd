@@ -204,6 +204,8 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		await get_tree().process_frame
 	var runs_before_delivery: int = MatchSession.runs
 	var wickets_before_delivery: int = MatchSession.wickets
+	var dismissed_batter_name := ""
+	var dismissal_type := ""
 	live_ball = false
 	if delivery_extra_type != "wide":
 		MatchSession.batter_balls[delivery_striker_index] += 1
@@ -216,8 +218,11 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 			message_label.text = "CAUGHT! Fielder takes the catch — %d down." % (MatchSession.wickets + 1)
 		else:
 			message_label.text = "BOWLED! The delivery hits the stumps — %d down." % (MatchSession.wickets + 1)
-		MatchSession.wickets += 1
 		var dismissed_slot := run_out_batter_slot if run_out_on_delivery and run_out_batter_slot >= 0 else delivery_striker_slot
+		var dismissed_index := MatchSession.batter_for_slot(dismissed_slot)
+		dismissed_batter_name = MatchSession.batter_names[dismissed_index]
+		dismissal_type = "Run out" if run_out_on_delivery else "Caught" if fielding_caught else "Bowled"
+		MatchSession.wickets += 1
 		var incoming_batter := MatchSession.replace_dismissed_batter(dismissed_slot)
 		if incoming_batter >= 0:
 			message_label.text += " %s comes in." % MatchSession.batter_names[incoming_batter]
@@ -282,6 +287,8 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	MatchSession.delivery_log.append(notation)
 	if delivery_extra_type != "wide" and delivery_extra_type != "no_ball":
 		MatchSession.balls += 1
+	if delivery_wicket:
+		MatchSession.record_fall_of_wicket(dismissed_batter_name, dismissal_type)
 	if delivery_extra_type == "no_ball":
 		free_hit_active = true
 	elif delivery_extra_type != "wide":
