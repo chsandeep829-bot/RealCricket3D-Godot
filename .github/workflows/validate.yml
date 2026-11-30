@@ -26,6 +26,9 @@ jobs:
       - name: Run project
         run: godot --headless --path . --quit-after 5
 
+      - name: Run match-session tests
+        run: godot --headless --path . --script tests/match_session_test.gd
+
       - name: Package source project
         run: |
           zip -r REAL-CRICKET-3D-GODOT-source.zip . \
