@@ -105,7 +105,7 @@ func _add_player(player_name: String, player_position: Vector3, kit: Color, faci
     var player := Node3D.new()
     player.name = player_name
     player.set_script(load("res://scripts/cricketer_model.gd"))
-    player.set("role", "Batter" if player_name == "Batter" else "Fielder")
+    player.set("role", "Batter" if player_name == "Batter" else "Bowler" if player_name == "Bowler" else "Fielder")
     player.set("kit_color", kit)
     player.position = player_position
     player.rotation_degrees.y = facing
