@@ -34,7 +34,7 @@
 - [x] Keeper collection of safe, reachable deliveries passing behind the wicket line
 - [x] Lateral keeper gather animation with return to the central stance
 - [x] Fielder throw animation and timed direct-hit run-out attempt at the nearest stumps
-- [ ] Wicketkeeper throws, stump-target accuracy and advanced run-out timing
+- [x] Attribute prototype direct-hit run-outs to the batter nearest the targeted crease\n- [ ] Wicketkeeper throws, stump-target accuracy and advanced run-out timing
 - [ ] Keeper-edge dismissal detection
 - [x] Prototype bye and leg-bye scoring on designated keeper-collection deliveries
 - [x] Prototype wide and no-ball extras; extras do not consume a legal ball
@@ -99,3 +99,8 @@ The match session now maintains an eleven-entry batting scorecard, maps the two 
 ## Bowling figures foundation
 
 The active bowler now receives prototype figures for legal balls, runs conceded and credited wickets. Wides and no-balls do not count as legal balls; bye and leg-bye runs are excluded from bowler runs conceded; run-outs are not credited as bowler wickets. First-innings figures are snapshotted at the innings break. The current build has one active bowler identity, so bowling rotation and per-player figures for a full bowling XI remain future work.
+
+
+## Run-out batter attribution
+
+Direct-hit run-outs now identify which of the two active batters is nearest the targeted crease at the time of the throw, and replace that batter in the batting order. The scoring batter remains the striker who faced the delivery. Automated helper tests cover both ends and strike rotation. The model remains a simplified prototype and does not yet implement full crease-grounding or umpire decision logic.
