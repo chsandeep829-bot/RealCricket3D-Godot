@@ -62,6 +62,15 @@ func fall_of_wickets_text(first_innings: bool = false) -> String:
 	var entries := first_innings_fall_of_wickets if first_innings else fall_of_wickets
 	return PackedStringArray(entries).join(", ") if not entries.is_empty() else "—"
 
+func is_legal_bowling_delivery(extra_type: String) -> bool:
+	return extra_type != "wide" and extra_type != "no_ball"
+
+func bowler_conceded_runs(total_delivery_runs: int, bye_runs: int = 0, leg_bye_runs: int = 0) -> int:
+	return maxi(0, total_delivery_runs - maxi(0, bye_runs) - maxi(0, leg_bye_runs))
+
+func is_bowler_wicket(dismissal_type: String) -> bool:
+	return dismissal_type != "Run out"
+
 func record_bowling_delivery(runs_conceded: int, legal_delivery: bool, bowler_wicket: bool) -> void:
 	bowler_runs_conceded += maxi(0, runs_conceded)
 	if legal_delivery:
