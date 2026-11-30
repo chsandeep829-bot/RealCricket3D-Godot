@@ -47,7 +47,7 @@
 - [x] Track individual batter runs and balls faced across each innings
 - [x] Preserve first-innings batter figures for the final result
 - [x] Credit bat runs correctly when a no-ball is struck
-- [x] Add automated MatchSession tests for format limits, innings reset, extras, batter figures and delivery-log preservation
+- [x] Add automated MatchSession tests for format limits, innings reset, extras, batter figures, delivery-log preservation and free-hit bowled restrictions
 - [ ] Validate extras and free-hit dismissal restrictions through full automated ball-by-ball match simulation
 
 ## Graphics and audio
