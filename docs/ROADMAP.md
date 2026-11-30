@@ -110,3 +110,8 @@ Direct-hit run-outs now identify which of the two active batters is nearest the 
 ## Fall-of-wickets scorecard milestone
 
 The match session records each dismissal with wicket number, team score, dismissed batter, dismissal type and over notation. First-innings entries are snapshotted at the innings break and both innings are included in the final result summary. This uses the prototype's current dismissal events and ball counter; it is not an official full scorebook and does not yet model every dismissal type.
+
+
+## Bowling rotation milestone
+
+The match session now holds an eleven-player bowling roster with individual legal balls, runs conceded and wickets. At each completed legal over, the next eligible bowler is selected; the immediately previous over's bowler and bowlers who reached the format quota are skipped. Individual figures are preserved across the innings break and shown in the result summary. This is still a simplified rotation model: captain selection, tactical changes, bowler eligibility by player role and full multi-over match simulation remain future work.
