@@ -29,6 +29,7 @@
 - [x] Non-boundary runs count only after both batters complete the exchange
 - [x] Nearest fielder chases the struck ball and attempts a ground pickup
 - [x] Fielded ball ends further running; active run at pickup can result in a run-out
+- [x] Prototype close-range airborne fielder catches with a catch animation and caught dismissal
 - [ ] Wicketkeeper throws, stump-target accuracy and advanced run-out timing
 - [ ] Catches, wicketkeeper, byes, leg-byes, wides and no-balls
 - [ ] Second innings, target/chase and match result flow
