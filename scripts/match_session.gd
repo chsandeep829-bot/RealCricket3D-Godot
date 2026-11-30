@@ -17,6 +17,12 @@ var byes: int = 0
 var leg_byes: int = 0
 var first_innings_wickets: int = 0
 var first_innings_balls: int = 0
+var bowler_legal_balls: int = 0
+var bowler_runs_conceded: int = 0
+var bowler_wickets: int = 0
+var first_innings_bowler_legal_balls: int = 0
+var first_innings_bowler_runs_conceded: int = 0
+var first_innings_bowler_wickets: int = 0
 var first_innings_extras: int = 0
 var batter_names := ["Batter 01", "Batter 02", "Batter 03", "Batter 04", "Batter 05", "Batter 06", "Batter 07", "Batter 08", "Batter 09", "Batter 10", "Batter 11"]
 var batter_runs := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -43,6 +49,17 @@ func replace_dismissed_batter(slot: int) -> int:
 	next_batter_index += 1
 	return incoming_index
 
+func record_bowling_delivery(runs_conceded: int, legal_delivery: bool, bowler_wicket: bool) -> void:
+	bowler_runs_conceded += maxi(0, runs_conceded)
+	if legal_delivery:
+		bowler_legal_balls += 1
+	if bowler_wicket:
+		bowler_wickets += 1
+
+func bowler_overs_text(first_innings: bool = false) -> String:
+	var balls_bowled := first_innings_bowler_legal_balls if first_innings else bowler_legal_balls
+	return "%d.%d" % [int(balls_bowled / 6), balls_bowled % 6]
+
 func overs_limit() -> int:
 	match format:
 		"T10":
@@ -68,6 +85,12 @@ func reset_match() -> void:
 	first_innings_wickets = 0
 	first_innings_balls = 0
 	first_innings_extras = 0
+	bowler_legal_balls = 0
+	bowler_runs_conceded = 0
+	bowler_wickets = 0
+	first_innings_bowler_legal_balls = 0
+	first_innings_bowler_runs_conceded = 0
+	first_innings_bowler_wickets = 0
 	batter_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	batter_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	first_innings_batter_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -82,6 +105,9 @@ func begin_second_innings() -> void:
 	first_innings_runs = runs
 	first_innings_wickets = wickets
 	first_innings_balls = balls
+	first_innings_bowler_legal_balls = bowler_legal_balls
+	first_innings_bowler_runs_conceded = bowler_runs_conceded
+	first_innings_bowler_wickets = bowler_wickets
 	first_innings_extras = wides + no_balls + byes + leg_byes
 	first_innings_batter_runs = batter_runs.duplicate()
 	first_innings_batter_balls = batter_balls.duplicate()
@@ -96,6 +122,9 @@ func begin_second_innings() -> void:
 	runs = 0
 	wickets = 0
 	balls = 0
+	bowler_legal_balls = 0
+	bowler_runs_conceded = 0
+	bowler_wickets = 0
 	batter_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	batter_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	batter_slot_indices = [0, 1]
