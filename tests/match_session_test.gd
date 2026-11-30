@@ -23,6 +23,9 @@ func _run_tests() -> void:
 	_expect(session.batter_for_slot(0) == 2, "incoming batter occupies dismissed slot")
 	_expect(session.replace_dismissed_batter(1) == 3, "second incoming batter")
 	_expect(session.batter_for_slot(1) == 3, "second incoming batter occupies slot")
+	session.wickets = 10
+	_expect(session.replace_dismissed_batter(0) == -1, "no incoming batter after tenth wicket")
+	session.wickets = 0
 	_expect(session.is_bowled_dismissal_allowed("none", false), "normal delivery allows bowled")
 	_expect(not session.is_bowled_dismissal_allowed("no_ball", false), "no-ball prevents bowled")
 	_expect(not session.is_bowled_dismissal_allowed("none", true), "free hit prevents bowled")
