@@ -45,6 +45,7 @@
 - [x] Preserve first-innings wickets, legal balls and extras for the match summary
 - [x] Display both innings runs, wickets and overs plus second-innings extras in the result HUD
 - [x] Track individual batter runs and balls faced across an eleven-player batting order, including incoming batters after wickets
+- [x] Record fall-of-wicket entries with dismissed batter, dismissal type, score and over; preserve first-innings entries
 - [x] Preserve first-innings batter figures for the final result
 - [x] Credit bat runs correctly when a no-ball is struck
 - [x] Add automated MatchSession tests for format limits, innings reset, extras, batter figures, delivery-log preservation and free-hit bowled restrictions
@@ -104,3 +105,8 @@ The active bowler now receives prototype figures for legal balls, runs conceded 
 ## Run-out batter attribution
 
 Direct-hit run-outs now identify which of the two active batters is nearest the targeted crease at the time of the throw, and replace that batter in the batting order. The scoring batter remains the striker who faced the delivery. The final wicket does not introduce an eleventh batter. Automated helper tests cover both ends and strike rotation. The model remains a simplified prototype and does not yet implement full crease-grounding or umpire decision logic.
+
+
+## Fall-of-wickets scorecard milestone
+
+The match session records each dismissal with wicket number, team score, dismissed batter, dismissal type and over notation. First-innings entries are snapshotted at the innings break and both innings are included in the final result summary. This uses the prototype's current dismissal events and ball counter; it is not an official full scorebook and does not yet model every dismissal type.
