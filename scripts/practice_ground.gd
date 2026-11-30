@@ -79,7 +79,9 @@ func _physics_process(_delta: float) -> void:
 		delivery_active = false
 		keeper_collected = true
 		ball.mark_as_dead()
-		if wicketkeeper.has_method("play_catch_action"):
+		if wicketkeeper.has_method("play_keeper_take"):
+			wicketkeeper.call("play_keeper_take", p.x)
+		elif wicketkeeper.has_method("play_catch_action"):
 			wicketkeeper.call("play_catch_action")
 		message_label.text = "WICKETKEEPER! Clean take behind the stumps."
 		_resolve_delivery(false, 0.0, false)
