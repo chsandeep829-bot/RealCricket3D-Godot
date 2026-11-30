@@ -44,17 +44,19 @@ material_override = SubResource("PitchMat")
 unique_name_in_owner = true
 offset_left = 24.0
 offset_top = 20.0
-offset_right = 560.0
+offset_right = 1060.0
 offset_bottom = 64.0
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "SCORE  0/0     BALLS  0"
 
 [node name="MessageLabel" type="Label" parent="HUD"]
 unique_name_in_owner = true
 offset_left = 24.0
 offset_top = 68.0
-offset_right = 800.0
-offset_bottom = 108.0
+offset_right = 1210.0
+offset_bottom = 180.0
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
 text = "Swipe to hit, or choose a batting shot."
 
 [node name="BackButton" type="Button" parent="HUD"]
