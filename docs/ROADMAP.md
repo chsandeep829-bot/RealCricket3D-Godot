@@ -21,6 +21,9 @@
 - [x] Runtime-generated original delivery, bat, boundary and wicket sound effects
 - [x] Procedurally generated looping crowd ambience with a crowd-volume toggle API
 - [x] Swing-window bat collision volume and bat-to-rigid-body overlap callback
+- [x] Sweet-spot batting controller with early/perfect/late timing, shot-style launch angle, joystick direction and edge-quality response (requires playtest calibration)
+- [x] Four-shot broadcast camera rig with run-up, behind-stumps, ball-tracking and boundary-follow transitions
+- [x] Practice-ground pitch surface selection for flat, green and dusty bounce profiles
 - [ ] Physically tuned bat impulse, shot-direction calibration and device-verified contact
 - [x] Bowler run-up tween and release-arm animation hook (procedural blockout)
 - [x] Player-selectable pace, swing and spin delivery styles with distinct pace/curve behavior
