@@ -73,7 +73,7 @@ func _physics_process(_delta: float) -> void:
 	if innings_finished or match_finished or delivery_resolving or not delivery_active or not is_instance_valid(ball):
 		return
 	var p: Vector3 = ball.global_position
-	if delivery_extra_type != "no_ball" and p.z >= WICKET_LINE_Z and absf(p.x) <= 0.42 and p.y <= 1.12:
+	if MatchSession.is_bowled_dismissal_allowed(delivery_extra_type, free_hit_active) and p.z >= WICKET_LINE_Z and absf(p.x) <= 0.42 and p.y <= 1.12:
 		delivery_active = false
 		ball.mark_as_dead()
 		message_label.text = "BOWLED! The ball hits the stumps."
@@ -251,11 +251,7 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else completed_runs
 		MatchSession.runs += runs
 		MatchSession.batter_runs[delivery_striker_index] += runs
-		if delivery_extra_type == "no_ball":
-			MatchSession.no_balls += 1
-		if delivery_extra_type == "no_ball":
-			message_label.text = "NO-BALL + %d run(s)! Next legal ball is a free hit." % runs
-		elif runs == 6:
+		if runs == 6:
 			AudioManager.play_effect("boundary")
 			message_label.text = "SIX! The ball clears the boundary."
 		elif runs == 4:
@@ -556,6 +552,7 @@ func _finish_innings() -> void:
 		MatchSession.begin_second_innings()
 		innings_finished = false
 		delivery_number = 0
+		free_hit_active = false
 		if is_instance_valid(striker):
 			striker.position = Vector3(0.0, 0.0, 7.0)
 		if is_instance_valid(non_striker):
