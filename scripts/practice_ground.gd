@@ -212,17 +212,22 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		AudioManager.play_effect("wicket")
 		if delivery_extra_type == "no_ball":
 			MatchSession.runs += 1
+			MatchSession.no_balls += 1
 	elif delivery_extra_type == "wide":
 		MatchSession.runs += 1
+		MatchSession.wides += 1
 		message_label.text = "WIDE! One extra run — this delivery does not count."
 	elif delivery_extra_type == "no_ball":
 		MatchSession.runs += 1
+		MatchSession.no_balls += 1
 		message_label.text = "NO-BALL! One extra run — next legal ball is a free hit."
 	elif keeper_collected and delivery_extra_type == "bye":
 		MatchSession.runs += 1
+		MatchSession.byes += 1
 		message_label.text = "BYE! The ball passes the bat and one bye is awarded."
 	elif keeper_collected and delivery_extra_type == "leg_bye":
 		MatchSession.runs += 1
+		MatchSession.leg_byes += 1
 		message_label.text = "LEG-BYE! One run is awarded after the ball passes the batter."
 	elif keeper_collected:
 		message_label.text = "KEEPER COLLECTS — no run completed."
@@ -230,6 +235,8 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		var at_boundary: bool = absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0
 		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else completed_runs
 		MatchSession.runs += runs + (1 if delivery_extra_type == "no_ball" else 0)
+		if delivery_extra_type == "no_ball":
+			MatchSession.no_balls += 1
 		if delivery_extra_type == "no_ball":
 			message_label.text = "NO-BALL + %d run(s)! Next legal ball is a free hit." % runs
 		elif runs == 6:
@@ -532,7 +539,11 @@ func _finish_match(chased_successfully: bool) -> void:
 	if MatchSession.runs == MatchSession.first_innings_runs and not chased_successfully:
 		result = "Match tied!"
 	message_label.text = "MATCH COMPLETE — %s" % result
-	score_label.text = "FINAL  %s %d  |  %s %d" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.team_b, MatchSession.runs]
+	var first_overs := "%d.%d" % [int(MatchSession.first_innings_balls / 6), MatchSession.first_innings_balls % 6]
+	var second_overs := "%d.%d" % [int(MatchSession.balls / 6), MatchSession.balls % 6]
+	var extras := MatchSession.wides + MatchSession.no_balls + MatchSession.byes + MatchSession.leg_byes
+	score_label.text = "FINAL  %s %d/%d (%s)  |  %s %d/%d (%s)" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.first_innings_wickets, first_overs, MatchSession.team_b, MatchSession.runs, MatchSession.wickets, second_overs]
+	message_label.text += "\nExtras: %d (WD %d, NB %d, B %d, LB %d)" % [extras, MatchSession.wides, MatchSession.no_balls, MatchSession.byes, MatchSession.leg_byes]
 
 
 func _on_back_pressed() -> void:
