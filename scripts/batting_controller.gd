@@ -19,6 +19,7 @@ enum Timing { EARLY, PERFECT, LATE }
 var joystick_input := Vector2.ZERO
 var timing := Timing.PERFECT
 var swing_active := false
+var shot_launch_bias := 0.35
 
 
 func set_joystick_input(value: Vector2) -> void:
@@ -32,6 +33,16 @@ func set_joystick_input(value: Vector2) -> void:
 
 func set_timing(value: Timing) -> void:
 	timing = value
+
+
+func set_shot_style(style: String) -> void:
+	match style:
+		"loft":
+			shot_launch_bias = 0.92
+		"push":
+			shot_launch_bias = 0.05
+		_:
+			shot_launch_bias = 0.35
 
 
 func begin_swing() -> void:
@@ -53,6 +64,8 @@ func strike(ball: CricketBall) -> Dictionary:
 
 	var offset := ball.global_position - sweet_spot.global_position
 	var distance := offset.length()
+	if distance > sweet_spot_radius:
+		return {"hit": false, "reason": "outside_sweet_spot"}
 	var quality := clampf(1.0 - distance / maxf(sweet_spot_radius, 0.001), 0.0, 1.0)
 	var edge_factor := 1.0 - quality
 
@@ -80,7 +93,7 @@ func strike(ball: CricketBall) -> Dictionary:
 		forward + right * (joystick_input.x + timing_lateral)
 	).normalized()
 
-	var launch_fraction := clampf(-joystick_input.y, 0.0, 1.0)
+	var launch_fraction := clampf(maxf(shot_launch_bias, -joystick_input.y), 0.0, 1.0)
 	var launch_angle := lerpf(
 		minimum_launch_angle,
 		maximum_launch_angle,
@@ -116,4 +129,5 @@ func strike(ball: CricketBall) -> Dictionary:
 func reset() -> void:
 	swing_active = false
 	joystick_input = Vector2.ZERO
-	timing = Timing.PERFECT
+timing = Timing.PERFECT
+	shot_launch_bias = 0.35
