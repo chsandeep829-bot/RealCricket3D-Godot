@@ -178,9 +178,13 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		await get_tree().process_frame
 	live_ball = false
 	if was_wicket or run_out_on_delivery:
+		if run_out_on_delivery:
+			MatchSession.runs += completed_runs
+			message_label.text = "RUN OUT! Fielder collects during the run — %d down." % (MatchSession.wickets + 1)
+		else:
+			message_label.text = "BOWLED! The delivery hits the stumps — %d down." % (MatchSession.wickets + 1)
 		MatchSession.wickets += 1
 		AudioManager.play_effect("wicket")
-		message_label.text = "RUN OUT! Fielder breaks the wicket — %d down." % MatchSession.wickets
 	elif was_hit and is_instance_valid(ball):
 		var at_boundary: bool = absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0
 		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else completed_runs
