@@ -91,7 +91,7 @@ func _build_wickets() -> void:
 func _build_player_blockouts() -> void:
     # Procedural articulated players replace the original single-capsule stand-ins.
     _add_player("Batter", Vector3(0.0, 0.0, 7.0), Color("#ff7417"), 180.0)
-    _add_player("Bowler", Vector3(0.0, 0.0, -7.0), Color("#16a6c2"), 0.0)
+    _add_player("Bowler", Vector3(-1.4, 0.0, -11.0), Color("#16a6c2"), 0.0)
     var fielder_positions: Array[Vector3] = [
         Vector3(-8.0, 0.0, -4.0), Vector3(8.0, 0.0, -4.0),
         Vector3(-10.0, 0.0, 4.0), Vector3(10.0, 0.0, 4.0),
