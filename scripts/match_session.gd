@@ -23,6 +23,8 @@ var batter_balls := [0, 0]
 var first_innings_batter_runs := [0, 0]
 var first_innings_batter_balls := [0, 0]
 var striker_index: int = 0
+var delivery_log: Array[String] = []
+var first_innings_delivery_log: Array[String] = []
 
 func overs_limit() -> int:
 	match format:
@@ -54,6 +56,8 @@ func reset_match() -> void:
 	first_innings_batter_runs = [0, 0]
 	first_innings_batter_balls = [0, 0]
 	striker_index = 0
+	delivery_log.clear()
+	first_innings_delivery_log.clear()
 
 func begin_second_innings() -> void:
 	first_innings_runs = runs
@@ -62,6 +66,7 @@ func begin_second_innings() -> void:
 	first_innings_extras = wides + no_balls + byes + leg_byes
 	first_innings_batter_runs = batter_runs.duplicate()
 	first_innings_batter_balls = batter_balls.duplicate()
+	first_innings_delivery_log = delivery_log.duplicate()
 	wides = 0
 	no_balls = 0
 	byes = 0
