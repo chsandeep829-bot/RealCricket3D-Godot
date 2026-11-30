@@ -271,6 +271,11 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		message_label.text = "Dot ball — no runs."
 	var delivery_runs: int = MatchSession.runs - runs_before_delivery
 	var delivery_wicket: bool = MatchSession.wickets > wickets_before_delivery
+	var non_bowler_extra := 1 if keeper_collected and (delivery_extra_type == "bye" or delivery_extra_type == "leg_bye") else 0
+	var conceded_runs: int = maxi(0, delivery_runs - non_bowler_extra)
+	var legal_delivery: bool = delivery_extra_type != "wide" and delivery_extra_type != "no_ball"
+	var bowler_wicket: bool = delivery_wicket and not run_out_on_delivery
+	MatchSession.record_bowling_delivery(conceded_runs, legal_delivery, bowler_wicket)
 	var notation := _delivery_notation(delivery_runs, delivery_wicket)
 	MatchSession.delivery_log.append(notation)
 	if delivery_extra_type != "wide" and delivery_extra_type != "no_ball":
@@ -601,6 +606,7 @@ func _finish_match(chased_successfully: bool) -> void:
 	var extras := MatchSession.wides + MatchSession.no_balls + MatchSession.byes + MatchSession.leg_byes
 	score_label.text = "FINAL  %s %d/%d (%s)  |  %s %d/%d (%s)" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.first_innings_wickets, first_overs, MatchSession.team_b, MatchSession.runs, MatchSession.wickets, second_overs]
 	message_label.text += "\n%s extras: %d  |  %s extras: %d (WD %d, NB %d, B %d, LB %d)" % [MatchSession.team_a, MatchSession.first_innings_extras, MatchSession.team_b, extras, MatchSession.wides, MatchSession.no_balls, MatchSession.byes, MatchSession.leg_byes]
+	message_label.text += "\n%s bowling: O %s, R %d, W %d  |  %s bowling: O %s, R %d, W %d" % [MatchSession.team_b, MatchSession.bowler_overs_text(true), MatchSession.first_innings_bowler_runs_conceded, MatchSession.first_innings_bowler_wickets, MatchSession.team_a, MatchSession.bowler_overs_text(), MatchSession.bowler_runs_conceded, MatchSession.bowler_wickets]
 	message_label.text += "\n%s batting: %s  |  %s batting: %s" % [MatchSession.team_a, _format_batter_scorecard(MatchSession.first_innings_batter_runs, MatchSession.first_innings_batter_balls), MatchSession.team_b, _format_batter_scorecard(MatchSession.batter_runs, MatchSession.batter_balls)]
 	message_label.text += "\n%s last balls: %s  |  %s last balls: %s" % [MatchSession.team_a, _recent_ball_log(MatchSession.first_innings_delivery_log), MatchSession.team_b, _recent_ball_log(MatchSession.delivery_log)]
 
