@@ -45,7 +45,7 @@ func batter_slot_nearest_end(striker_z: float, non_striker_z: float, striker_slo
 	return clampi(striker_slot, 0, 1) if absf(striker_z - end_z) <= absf(non_striker_z - end_z) else 1 - clampi(striker_slot, 0, 1)
 
 func replace_dismissed_batter(slot: int) -> int:
-	if next_batter_index >= batter_names.size():
+	if wickets >= 10 or next_batter_index >= batter_names.size():
 		return -1
 	var incoming_index := next_batter_index
 	batter_slot_indices[clampi(slot, 0, 1)] = incoming_index
