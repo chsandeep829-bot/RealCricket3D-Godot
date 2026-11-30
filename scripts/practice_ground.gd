@@ -16,12 +16,19 @@ var delivery_number := 0
 var last_shot_quality := 0.0
 var innings_finished := false
 var delivery_resolving := false
+var swing_pending := false
+var swing_used := false
+var pending_shot_direction := Vector3.ZERO
+var pending_shot_power := 0.0
 
 func _ready() -> void:
 	$HUD/ShotControls/Loft.pressed.connect(_on_loft_pressed)
 	$HUD/ShotControls/Stroke.pressed.connect(_on_stroke_pressed)
 	$HUD/ShotControls/Push.pressed.connect(_on_push_pressed)
 	$HUD/ShotControls/Leave.pressed.connect(_on_leave_pressed)
+	var batter := get_node_or_null("StadiumGenerator/Batter")
+	if batter != null and batter.has_signal("bat_contact"):
+		batter.connect("bat_contact", Callable(self, "_on_bat_contact"))
 	_update_score()
 	_spawn_ball()
 
@@ -84,7 +91,8 @@ func _play_shot(shot_type: String, swipe_delta: Vector2) -> void:
 		message_label.text = "Wait for the ball — mistimed attempt!"
 		return
 
-	delivery_active = false
+	if swing_used:
+		return
 	var horizontal := clampf(swipe_delta.x / 420.0, -0.65, 0.65)
 	var lift := 0.28
 	var power := 8.0
@@ -101,18 +109,39 @@ func _play_shot(shot_type: String, swipe_delta: Vector2) -> void:
 	if swipe_delta != Vector2.ZERO:
 		lift = clampf(lift + (-swipe_delta.y / 700.0), 0.12, 1.0)
 
-	var direction := Vector3(horizontal, lift, -1.0).normalized()
-	last_shot_quality = ball.play_shot(direction, power)
-	AudioManager.play_effect("bat")
+	pending_shot_direction = Vector3(horizontal, lift, -1.0).normalized()
+	pending_shot_power = power
+	swing_pending = true
+	swing_used = true
 	var batter := get_node_or_null("StadiumGenerator/Batter")
 	if batter != null and batter.has_method("play_batting_swing"):
 		batter.call("play_batting_swing")
-	if last_shot_quality >= 0.82:
-		message_label.text = "Perfect timing — %s!" % shot_type.capitalize()
-	elif last_shot_quality >= 0.58:
-		message_label.text = "Good timing — %s." % shot_type.capitalize()
 	else:
-		message_label.text = "Poor timing — weak %s." % shot_type
+		swing_pending = false
+		message_label.text = "Bat animation unavailable — delivery continues."
+		return
+	message_label.text = "Swing! Contact depends on the bat reaching the ball."
+	await get_tree().create_timer(0.48).timeout
+	if swing_pending and delivery_active:
+		swing_pending = false
+		message_label.text = "Missed! The ball passed the bat."
+
+func _on_bat_contact(body: Node3D) -> void:
+	if not swing_pending or not delivery_active or not is_instance_valid(ball):
+		return
+	if body != ball or not ball.is_in_batting_zone():
+		return
+	swing_pending = false
+	delivery_active = false
+	last_shot_quality = ball.timing_quality()
+	ball.play_shot(pending_shot_direction, pending_shot_power)
+	AudioManager.play_effect("bat")
+	if last_shot_quality >= 0.82:
+		message_label.text = "Perfect timing — clean bat contact!"
+	elif last_shot_quality >= 0.58:
+		message_label.text = "Good timing — solid contact."
+	else:
+		message_label.text = "Poor timing — an edged contact."
 	_resolve_delivery(true, last_shot_quality, false)
 
 func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) -> void:
@@ -173,6 +202,8 @@ func _spawn_ball() -> void:
 	if innings_finished:
 		return
 	delivery_number += 1
+	swing_pending = false
+	swing_used = false
 	var new_ball := RigidBody3D.new()
 	new_ball.set_script(BALL_SCRIPT)
 	ball = new_ball as CricketBall
