@@ -57,7 +57,7 @@ func _build_player() -> void:
 		_part(self, _capsule(0.13, 0.9), Vector3(0.24, 0.56, -0.12), pads, Vector3(1.0, 1.0, 0.72))
 		var bat_mesh := BoxMesh.new()
 		bat_mesh.size = Vector3(0.16, 1.0, 0.07)
-		_bat = _part(self, bat_mesh, Vector3(0.55, 0.92, 0.12), _mat(Color("#c99a55")))
+		_bat = _part(self, bat_mesh, Vector3(0.35, 0.92, 0.12), _mat(Color("#c99a55")))
 		_bat.rotation.z = deg_to_rad(-18.0)
 		# A temporary physical contact volume follows the bat during the swing.
 		_bat_area = Area3D.new()
@@ -68,7 +68,7 @@ func _build_player() -> void:
 		_bat.add_child(_bat_area)
 		var bat_collision := CollisionShape3D.new()
 		var bat_shape := BoxShape3D.new()
-		bat_shape.size = Vector3(0.58, 1.05, 0.24)
+		bat_shape.size = Vector3(0.75, 1.05, 0.24)
 		bat_collision.shape = bat_shape
 		_bat_area.add_child(bat_collision)
 		_bat_area.body_entered.connect(_on_bat_body_entered)
