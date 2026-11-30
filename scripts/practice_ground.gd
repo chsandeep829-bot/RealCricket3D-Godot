@@ -423,15 +423,15 @@ func _attempt_run_out_throw(fielder: Node3D) -> void:
 		fielder.call("play_throw_action")
 	var near_end_z := 8.6 if absf(fielder.global_position.z - 8.6) < absf(fielder.global_position.z + 8.6) else -8.6
 	var stump_target := Vector3(0.0, 0.55, near_end_z)
-	var throw_distance := fielder.global_position.distance_to(stump_target)
+	var throw_aim := Vector3(clampf(fielder.global_position.x * 0.10, -0.48, 0.48), stump_target.y, near_end_z)
+	var throw_distance := fielder.global_position.distance_to(throw_aim)
 	var flight_time := clampf(throw_distance / 20.0, 0.22, 0.62)
 	var start_position := ball.global_position
-	var end_position := stump_target
+	var arc_position := start_position.lerp(throw_aim, 0.5)
+	arc_position.y = maxf(start_position.y, throw_aim.y) + 1.0
 	var throw_tween := create_tween()
-	throw_tween.set_parallel(true)
-	throw_tween.tween_property(ball, "global_position", end_position, flight_time)
-	throw_tween.tween_property(ball, "global_position:y", maxf(start_position.y, end_position.y) + 1.0, flight_time * 0.5)
-	throw_tween.chain().tween_property(ball, "global_position:y", end_position.y, flight_time * 0.5)
+	throw_tween.tween_property(ball, "global_position", arc_position, flight_time * 0.5)
+	throw_tween.tween_property(ball, "global_position", throw_aim, flight_time * 0.5)
 	await throw_tween.finished
 	if not is_instance_valid(ball):
 		return
