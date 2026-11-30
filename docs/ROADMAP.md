@@ -16,6 +16,7 @@
 - [x] Batting contact window with height, line and timing quality checks
 - [x] Batting swing animation hook
 - [x] Prototype scoring, wicket detection, overs and innings-end condition
+- [x] Defensive/short shots can score zero runs instead of always awarding a run
 - [x] Runtime-generated original delivery, bat, boundary and wicket sound effects
 - [x] Procedurally generated looping crowd ambience with a crowd-volume toggle API
 - [ ] Real bat mesh collision and physically verified bat-ball contact
