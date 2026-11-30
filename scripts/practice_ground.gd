@@ -280,7 +280,7 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	elif delivery_extra_type != "wide":
 		free_hit_active = false
 	_update_score()
-	message_label.text += "\\nLAST BALLS: " + _recent_ball_log(MatchSession.delivery_log)
+	message_label.text += "\nLAST BALLS: " + _recent_ball_log(MatchSession.delivery_log)
 	if is_instance_valid(ball):
 		ball.queue_free()
 	if MatchSession.mode == "quick" and MatchSession.innings == 2 and MatchSession.runs >= MatchSession.target:
@@ -591,7 +591,7 @@ func _finish_match(chased_successfully: bool) -> void:
 	score_label.text = "FINAL  %s %d/%d (%s)  |  %s %d/%d (%s)" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.first_innings_wickets, first_overs, MatchSession.team_b, MatchSession.runs, MatchSession.wickets, second_overs]
 	message_label.text += "\n%s extras: %d  |  %s extras: %d (WD %d, NB %d, B %d, LB %d)" % [MatchSession.team_a, MatchSession.first_innings_extras, MatchSession.team_b, extras, MatchSession.wides, MatchSession.no_balls, MatchSession.byes, MatchSession.leg_byes]
 	message_label.text += "\n%s batters: %d (%d), %d (%d)  |  %s batters: %d (%d), %d (%d)" % [MatchSession.team_a, MatchSession.first_innings_batter_runs[0], MatchSession.first_innings_batter_balls[0], MatchSession.first_innings_batter_runs[1], MatchSession.first_innings_batter_balls[1], MatchSession.team_b, MatchSession.batter_runs[0], MatchSession.batter_balls[0], MatchSession.batter_runs[1], MatchSession.batter_balls[1]]
-	message_label.text += "\\n%s last balls: %s  |  %s last balls: %s" % [MatchSession.team_a, _recent_ball_log(MatchSession.first_innings_delivery_log), MatchSession.team_b, _recent_ball_log(MatchSession.delivery_log)]
+	message_label.text += "\n%s last balls: %s  |  %s last balls: %s" % [MatchSession.team_a, _recent_ball_log(MatchSession.first_innings_delivery_log), MatchSession.team_b, _recent_ball_log(MatchSession.delivery_log)]
 
 
 func _on_back_pressed() -> void:
