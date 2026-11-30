@@ -35,7 +35,8 @@
 - [x] Lateral keeper gather animation with return to the central stance
 - [x] Fielder throw animation and timed direct-hit run-out attempt at the nearest stumps
 - [ ] Wicketkeeper throws, stump-target accuracy and advanced run-out timing
-- [ ] Keeper-edge dismissal detection, byes and leg-byes
+- [ ] Keeper-edge dismissal detection
+- [x] Prototype bye and leg-bye scoring on designated keeper-collection deliveries
 - [x] Prototype wide and no-ball extras; extras do not consume a legal ball
 - [x] Free-hit state after no-ball; catches and bowled dismissals disabled on the free hit
 - [x] Two-innings limited-overs chase flow for quick matches (T10/T20/ODI; Test uses a 90-over innings cap in this prototype)
@@ -64,4 +65,4 @@ The current GitHub Actions validation checks Godot project import, headless star
 
 ## Extras implementation note
 
-Wides and no-balls are currently introduced by a deterministic practice-build delivery pattern to make the rules testable. They award one extra and do not increment the legal-ball count. A no-ball sets a free-hit flag for the next legal delivery; caught and bowled dismissals are suppressed on that delivery. This is a gameplay prototype, not yet a full umpire/rules implementation. Byes, leg-byes, keeper edges, overthrow scoring and penalty runs remain outstanding.
+Wides and no-balls are currently introduced by a deterministic practice-build delivery pattern to make the rules testable. They award one extra and do not increment the legal-ball count. A no-ball sets a free-hit flag for the next legal delivery; caught and bowled dismissals are suppressed on that delivery. This is a gameplay prototype, not yet a full umpire/rules implementation. Keeper-edge dismissals, realistic body-contact leg-byes, user-completed bye running, overthrow scoring and penalty runs remain outstanding. Bye and leg-bye test deliveries currently award one run on keeper collection; they are deterministic test cases rather than full rule simulation.
