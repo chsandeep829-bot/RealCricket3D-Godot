@@ -5,7 +5,6 @@ extends Node3D
 
 const BALL_SCRIPT = preload("res://scripts/cricket_ball.gd")
 const BATTER_POSITION := Vector3(0.0, 0.0, 7.0)
-const MAX_INNINGS_BALLS := 120
 const WICKET_LINE_Z := 8.35
 
 var ball: CricketBall
@@ -26,6 +25,7 @@ var tracking_swipe := false
 var delivery_number := 0
 var last_shot_quality := 0.0
 var innings_finished := false
+var match_finished := false
 var delivery_resolving := false
 var swing_pending := false
 var swing_used := false
@@ -67,7 +67,7 @@ func _ready() -> void:
 	_start_bowling_sequence()
 
 func _physics_process(_delta: float) -> void:
-	if innings_finished or delivery_resolving or not delivery_active or not is_instance_valid(ball):
+	if innings_finished or match_finished or delivery_resolving or not delivery_active or not is_instance_valid(ball):
 		return
 	var p: Vector3 = ball.global_position
 	if p.z >= WICKET_LINE_Z and absf(p.x) <= 0.42 and p.y <= 1.12:
@@ -232,10 +232,11 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	_update_score()
 	if is_instance_valid(ball):
 		ball.queue_free()
-	if MatchSession.wickets >= 10 or MatchSession.balls >= MAX_INNINGS_BALLS:
-		innings_finished = true
-		message_label.text = "INNINGS COMPLETE  •  FINAL SCORE: %d/%d" % [MatchSession.runs, MatchSession.wickets]
-		delivery_resolving = false
+	if MatchSession.mode == "quick" and MatchSession.innings == 2 and MatchSession.runs >= MatchSession.target:
+		_finish_match(true)
+		return
+	if MatchSession.wickets >= 10 or MatchSession.balls >= MatchSession.overs_limit() * 6:
+		_finish_innings()
 		return
 	await get_tree().create_timer(0.45).timeout
 	delivery_resolving = false
@@ -244,7 +245,7 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	# Non-boundary runs now count only after both batters complete a crease-to-crease run.
 
 func _spawn_ball() -> void:
-	if innings_finished:
+	if innings_finished or match_finished:
 		return
 	delivery_number += 1
 	swing_pending = false
@@ -326,7 +327,8 @@ func _on_spin_pressed() -> void:
 func _update_score() -> void:
 	var completed_overs: int = int(MatchSession.balls / 6)
 	var balls_in_over: int = MatchSession.balls % 6
-	score_label.text = "RC3D  %d/%d     OVERS  %d.%d / 20" % [MatchSession.runs, MatchSession.wickets, completed_overs, balls_in_over]
+	var innings_text := "INN %d" % MatchSession.innings if MatchSession.mode == "quick" else "PRACTICE"
+	score_label.text = "RC3D  %s  %d/%d     OVERS  %d.%d / %d" % [innings_text, MatchSession.runs, MatchSession.wickets, completed_overs, balls_in_over, MatchSession.overs_limit()]
 
 func _on_run_pressed() -> void:
 	if not live_ball or running_between_wickets or completed_runs >= 2 or fielding_ball_collected:
@@ -442,6 +444,43 @@ func _attempt_run_out_throw(fielder: Node3D) -> void:
 	else:
 		live_ball = false
 		message_label.text = "SAFE! The throw arrives after the crease run."
+
+
+func _finish_innings() -> void:
+	innings_finished = true
+	delivery_active = false
+	live_ball = false
+	if is_instance_valid(ball):
+		ball.queue_free()
+	if MatchSession.mode == "quick" and MatchSession.innings == 1:
+		MatchSession.begin_second_innings()
+		innings_finished = false
+		delivery_number = 0
+		if is_instance_valid(striker):
+			striker.position = Vector3(0.0, 0.0, 7.0)
+		if is_instance_valid(non_striker):
+			non_striker.position = Vector3(0.0, 0.0, -7.0)
+		message_label.text = "INNINGS BREAK — %s need %d to win." % [MatchSession.team_b, MatchSession.target]
+		_update_score()
+		await get_tree().create_timer(2.0).timeout
+		_start_bowling_sequence()
+	else:
+		_finish_match(false)
+
+func _finish_match(chased_successfully: bool) -> void:
+	match_finished = true
+	innings_finished = true
+	delivery_active = false
+	live_ball = false
+	if is_instance_valid(ball):
+		ball.queue_free()
+	var winner := MatchSession.team_b if chased_successfully else MatchSession.team_a
+	var result := "%s win by %d wicket(s)!" % [MatchSession.team_b, 10 - MatchSession.wickets] if chased_successfully else "%s win by %d run(s)!" % [MatchSession.team_a, MatchSession.first_innings_runs - MatchSession.runs]
+	if MatchSession.runs == MatchSession.first_innings_runs and not chased_successfully:
+		result = "Match tied!"
+	message_label.text = "MATCH COMPLETE — %s" % result
+	score_label.text = "FINAL  %s %d  |  %s %d" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.team_b, MatchSession.runs]
+
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
