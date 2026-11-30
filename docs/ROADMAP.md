@@ -19,7 +19,8 @@
 - [x] Defensive/short shots can score zero runs instead of always awarding a run
 - [x] Runtime-generated original delivery, bat, boundary and wicket sound effects
 - [x] Procedurally generated looping crowd ambience with a crowd-volume toggle API
-- [ ] Real bat mesh collision and physically verified bat-ball contact
+- [x] Swing-window bat collision volume and bat-to-rigid-body overlap callback
+- [ ] Physically tuned bat impulse, shot-direction calibration and device-verified contact
 - [ ] Bowling run-up, release animation, seam/swing/spin controls
 - [ ] Running between wickets, calling, run-outs and fielding
 - [ ] Catches, wicketkeeper, byes, leg-byes, wides and no-balls
