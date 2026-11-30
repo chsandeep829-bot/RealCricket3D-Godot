@@ -14,6 +14,7 @@ var live_ball := false
 var running_between_wickets := false
 var completed_runs := 0
 var fielders: Array[Node3D] = []
+var fielder_home_positions: Array[Vector3] = []
 var fielding_started := false
 var fielding_ball_collected := false
 var fielding_caught := false
@@ -62,6 +63,7 @@ func _ready() -> void:
 	for child in $StadiumGenerator.get_children():
 		if child is Node3D and String(child.name).begins_with("Fielder"):
 			fielders.append(child)
+			fielder_home_positions.append(child.position)
 	$HUD/RunButton.pressed.connect(_on_run_pressed)
 	$HUD/PaceButton.pressed.connect(_on_pace_pressed)
 	$HUD/SwingButton.pressed.connect(_on_swing_pressed)
@@ -316,6 +318,9 @@ func _spawn_ball() -> void:
 	if innings_finished or match_finished:
 		return
 	delivery_number += 1
+	for index in range(fielders.size()):
+		if is_instance_valid(fielders[index]) and index < fielder_home_positions.size():
+			fielders[index].position = fielder_home_positions[index]
 	delivery_striker_slot = MatchSession.striker_index
 	delivery_striker_index = MatchSession.batter_for_slot(delivery_striker_slot)
 	swing_pending = false
@@ -488,12 +493,16 @@ func _start_fielding_chase() -> void:
 	await get_tree().create_timer(0.2).timeout
 	if not live_ball or not is_instance_valid(ball):
 		return
+	var predicted_landing := ball.global_position + ball.linear_velocity * 0.42
+	predicted_landing.x = clampf(predicted_landing.x, -14.0, 14.0)
+	predicted_landing.z = clampf(predicted_landing.z, -14.0, 14.0)
+	predicted_landing.y = 0.0
 	var closest_fielder: Node3D
 	var closest_distance := INF
 	for fielder in fielders:
 		if not is_instance_valid(fielder):
 			continue
-		var distance := Vector2(fielder.global_position.x - ball.global_position.x, fielder.global_position.z - ball.global_position.z).length()
+		var distance := Vector2(fielder.global_position.x - predicted_landing.x, fielder.global_position.z - predicted_landing.z).length()
 		if distance < closest_distance:
 			closest_distance = distance
 			closest_fielder = fielder
