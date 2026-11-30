@@ -47,7 +47,8 @@
 - [x] Track individual batter runs and balls faced across each innings
 - [x] Preserve first-innings batter figures for the final result
 - [x] Credit bat runs correctly when a no-ball is struck
-- [ ] Validate extras, free-hit dismissal restrictions and innings transitions with automated match simulation tests
+- [x] Add automated MatchSession tests for format limits, innings reset, extras, batter figures and delivery-log preservation
+- [ ] Validate extras and free-hit dismissal restrictions through full automated ball-by-ball match simulation
 
 ## Graphics and audio
 - [ ] Production-quality artist-made player models, skeleton rigs and animation library
@@ -56,6 +57,7 @@
 - [x] Original synthesized audio foundation (temporary procedural sounds)
 - [ ] Recorded/licensed crowd, bat, ball, umpire and stadium audio
 - [ ] Commentary system and audio settings UI
+- [x] Record ball-by-ball outcomes and show the six most recent deliveries during play and in the match summary
 
 ## Modes and release
 - [ ] Quick Match, Tournament, Career and Practice progression
@@ -82,3 +84,8 @@ The shared match session now tracks wides, no-balls, byes and leg-byes separatel
 ## Batter figures and no-ball scoring
 
 The current two-batter prototype records each batter's runs and balls faced, rotates the strike after completed runs, and preserves both batters' first-innings figures. A no-ball hit now adds the one-run no-ball extra plus the bat runs, while the batter receives only the bat runs. Wide deliveries are excluded from balls faced; no-balls are included. These figures are limited to the two batter slots in the prototype and are not yet a complete eleven-player batting card.
+
+
+## Ball-by-ball log milestone
+
+The match session now records compact delivery notation for each resolved ball (dot, runs, boundary totals, wicket, wide, no-ball, bye and leg-bye). The first-innings log is snapshotted at the innings break, and the HUD/result summary shows up to the six most recent entries for each innings. Automated MatchSession tests verify that the log is preserved at the break and cleared on a new match. This remains a compact event log, not a full commentary feed or official scorebook.
