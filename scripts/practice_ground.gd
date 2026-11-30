@@ -9,6 +9,11 @@ const MAX_INNINGS_BALLS := 120
 const WICKET_LINE_Z := 8.35
 
 var ball: CricketBall
+var striker: Node3D
+var non_striker: Node3D
+var live_ball := false
+var running_between_wickets := false
+var completed_runs := 0
 var delivery_active := false
 var swipe_start := Vector2.ZERO
 var tracking_swipe := false
@@ -26,9 +31,19 @@ func _ready() -> void:
 	$HUD/ShotControls/Stroke.pressed.connect(_on_stroke_pressed)
 	$HUD/ShotControls/Push.pressed.connect(_on_push_pressed)
 	$HUD/ShotControls/Leave.pressed.connect(_on_leave_pressed)
-	var batter := get_node_or_null("StadiumGenerator/Batter")
-	if batter != null and batter.has_signal("bat_contact"):
-		batter.connect("bat_contact", Callable(self, "_on_bat_contact"))
+	striker = get_node_or_null("StadiumGenerator/Batter")
+	if striker != null and striker.has_signal("bat_contact"):
+		striker.connect("bat_contact", Callable(self, "_on_bat_contact"))
+	non_striker = Node3D.new()
+	non_striker.name = "NonStriker"
+	non_striker.set_script(load("res://scripts/cricketer_model.gd"))
+	non_striker.set("role", "Batter")
+	non_striker.set("kit_color", Color("#16a6c2"))
+	non_striker.position = Vector3(0.0, 0.0, -7.0)
+	non_striker.rotation_degrees.y = 0.0
+	$StadiumGenerator.add_child(non_striker)
+	non_striker.connect("bat_contact", Callable(self, "_on_bat_contact"))
+	$HUD/RunButton.pressed.connect(_on_run_pressed)
 	_update_score()
 	_spawn_ball()
 
@@ -113,9 +128,8 @@ func _play_shot(shot_type: String, swipe_delta: Vector2) -> void:
 	pending_shot_power = power
 	swing_pending = true
 	swing_used = true
-	var batter := get_node_or_null("StadiumGenerator/Batter")
-	if batter != null and batter.has_method("play_batting_swing"):
-		batter.call("play_batting_swing")
+	if is_instance_valid(striker) and striker.has_method("play_batting_swing"):
+		striker.call("play_batting_swing")
 	else:
 		swing_pending = false
 		message_label.text = "Bat animation unavailable — delivery continues."
@@ -133,6 +147,8 @@ func _on_bat_contact(body: Node3D) -> void:
 		return
 	swing_pending = false
 	delivery_active = false
+	live_ball = true
+	completed_runs = 0
 	last_shot_quality = ball.timing_quality()
 	ball.play_shot(pending_shot_direction, pending_shot_power)
 	AudioManager.play_effect("bat")
@@ -148,18 +164,17 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	if delivery_resolving:
 		return
 	delivery_resolving = true
-	await get_tree().create_timer(1.8 if was_hit else 1.0).timeout
+	await get_tree().create_timer(3.0 if was_hit else 1.0).timeout
+	while running_between_wickets:
+		await get_tree().process_frame
+	live_ball = false
 	if was_wicket:
 		MatchSession.wickets += 1
 		AudioManager.play_effect("wicket")
 		message_label.text = "WICKET! %d down." % MatchSession.wickets
 	elif was_hit and is_instance_valid(ball):
-		var travel := Vector2(
-			ball.global_position.x - BATTER_POSITION.x,
-			ball.global_position.z - BATTER_POSITION.z
-		).length()
 		var at_boundary: bool = absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0
-		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else _runs_from_distance(travel, quality)
+		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else completed_runs
 		MatchSession.runs += runs
 		if runs == 6:
 			AudioManager.play_effect("boundary")
@@ -186,17 +201,7 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	delivery_resolving = false
 	_spawn_ball()
 
-func _runs_from_distance(distance: float, quality: float) -> int:
-	# Early prototype run estimate: a short defensive contact can correctly score zero.
-	# Boundary runs are resolved separately from the ball's actual boundary position.
-	var effective_distance := distance * lerpf(0.55, 1.0, quality)
-	if effective_distance >= 10.0:
-		return 3
-	if effective_distance >= 7.0:
-		return 2
-	if effective_distance >= 3.5:
-		return 1
-	return 0
+	# Non-boundary runs now count only after both batters complete a crease-to-crease run.
 
 func _spawn_ball() -> void:
 	if innings_finished:
@@ -204,6 +209,9 @@ func _spawn_ball() -> void:
 	delivery_number += 1
 	swing_pending = false
 	swing_used = false
+	live_ball = false
+	running_between_wickets = false
+	completed_runs = 0
 	var new_ball := RigidBody3D.new()
 	new_ball.set_script(BALL_SCRIPT)
 	ball = new_ball as CricketBall
@@ -237,6 +245,27 @@ func _update_score() -> void:
 	var completed_overs: int = int(MatchSession.balls / 6)
 	var balls_in_over: int = MatchSession.balls % 6
 	score_label.text = "RC3D  %d/%d     OVERS  %d.%d / 20" % [MatchSession.runs, MatchSession.wickets, completed_overs, balls_in_over]
+
+func _on_run_pressed() -> void:
+	if not live_ball or delivery_resolving or running_between_wickets or completed_runs >= 2:
+		return
+	if not is_instance_valid(striker) or not is_instance_valid(non_striker):
+		return
+	running_between_wickets = true
+	message_label.text = "RUN! Both batters are sprinting for the opposite crease."
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(striker, "position", Vector3(0.0, 0.0, -7.0), 0.95)
+	tween.tween_property(non_striker, "position", Vector3(0.0, 0.0, 7.0), 0.95)
+	tween.tween_property(striker, "rotation_degrees:y", 0.0, 0.95)
+	tween.tween_property(non_striker, "rotation_degrees:y", 180.0, 0.95)
+	await tween.finished
+	var previous_striker := striker
+	striker = non_striker
+	non_striker = previous_striker
+	completed_runs += 1
+	running_between_wickets = false
+	message_label.text = "%d run(s) completed. Tap RUN again to attempt another." % completed_runs
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
