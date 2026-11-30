@@ -96,6 +96,16 @@ func play_bowling_delivery() -> void:
 	tween.tween_property(_front_arm, "rotation:z", deg_to_rad(35.0), 0.14)
 	tween.tween_property(_front_arm, "rotation:z", 0.0, 0.22)
 
+func play_throw_action() -> void:
+	if not is_instance_valid(_front_arm):
+		return
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_OUT)
+	tween.tween_property(_front_arm, "rotation:z", deg_to_rad(-125.0), 0.12)
+	tween.tween_property(_front_arm, "rotation:z", deg_to_rad(48.0), 0.16)
+	tween.tween_property(_front_arm, "rotation:z", 0.0, 0.18)
+
 func play_keeper_take(target_x: float) -> void:
 	if not is_instance_valid(_front_arm) or not is_instance_valid(_other_arm):
 		return
