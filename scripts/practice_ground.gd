@@ -37,6 +37,7 @@ var wicketkeeper: Node3D
 var keeper_collected := false
 var bowling_sequence_active := false
 var delivery_extra_type := "none"
+var delivery_striker_index := 0
 var free_hit_active := false
 
 func _ready() -> void:
@@ -200,9 +201,12 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	while running_between_wickets:
 		await get_tree().process_frame
 	live_ball = false
+	if delivery_extra_type != "wide":
+		MatchSession.batter_balls[delivery_striker_index] += 1
 	if was_wicket or run_out_on_delivery or fielding_caught:
 		if run_out_on_delivery:
 			MatchSession.runs += completed_runs
+			MatchSession.batter_runs[delivery_striker_index] += completed_runs
 			message_label.text = "RUN OUT! Fielder collects during the run — %d down." % (MatchSession.wickets + 1)
 		elif fielding_caught:
 			message_label.text = "CAUGHT! Fielder takes the catch — %d down." % (MatchSession.wickets + 1)
@@ -220,7 +224,16 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	elif delivery_extra_type == "no_ball":
 		MatchSession.runs += 1
 		MatchSession.no_balls += 1
-		message_label.text = "NO-BALL! One extra run — next legal ball is a free hit."
+		if was_hit and is_instance_valid(ball):
+			var no_ball_boundary: bool = absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0
+			var no_ball_bat_runs := 6 if no_ball_boundary and ball.global_position.y > 0.55 else 4 if no_ball_boundary else completed_runs
+			MatchSession.runs += no_ball_bat_runs
+			MatchSession.batter_runs[delivery_striker_index] += no_ball_bat_runs
+			if no_ball_bat_runs == 6 or no_ball_bat_runs == 4:
+				AudioManager.play_effect("boundary")
+			message_label.text = "NO-BALL + %d bat run(s)! Free hit next legal ball." % no_ball_bat_runs
+		else:
+			message_label.text = "NO-BALL! One extra run — free hit next legal ball."
 	elif keeper_collected and delivery_extra_type == "bye":
 		MatchSession.runs += 1
 		MatchSession.byes += 1
@@ -234,7 +247,8 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	elif was_hit and is_instance_valid(ball):
 		var at_boundary: bool = absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0
 		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else completed_runs
-		MatchSession.runs += runs + (1 if delivery_extra_type == "no_ball" else 0)
+		MatchSession.runs += runs
+		MatchSession.batter_runs[delivery_striker_index] += runs
 		if delivery_extra_type == "no_ball":
 			MatchSession.no_balls += 1
 		if delivery_extra_type == "no_ball":
@@ -278,6 +292,7 @@ func _spawn_ball() -> void:
 	if innings_finished or match_finished:
 		return
 	delivery_number += 1
+	delivery_striker_index = MatchSession.striker_index
 	swing_pending = false
 	swing_used = false
 	live_ball = false
@@ -404,6 +419,7 @@ func _on_run_pressed() -> void:
 	striker = non_striker
 	non_striker = previous_striker
 	completed_runs += 1
+	MatchSession.striker_index = 1 - MatchSession.striker_index
 	running_between_wickets = false
 	message_label.text = "%d run(s) completed. Tap RUN again to attempt another." % completed_runs
 
@@ -544,6 +560,7 @@ func _finish_match(chased_successfully: bool) -> void:
 	var extras := MatchSession.wides + MatchSession.no_balls + MatchSession.byes + MatchSession.leg_byes
 	score_label.text = "FINAL  %s %d/%d (%s)  |  %s %d/%d (%s)" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.first_innings_wickets, first_overs, MatchSession.team_b, MatchSession.runs, MatchSession.wickets, second_overs]
 	message_label.text += "\n%s extras: %d  |  %s extras: %d (WD %d, NB %d, B %d, LB %d)" % [MatchSession.team_a, MatchSession.first_innings_extras, MatchSession.team_b, extras, MatchSession.wides, MatchSession.no_balls, MatchSession.byes, MatchSession.leg_byes]
+	message_label.text += "\n%s batters: %d (%d), %d (%d)  |  %s batters: %d (%d), %d (%d)" % [MatchSession.team_a, MatchSession.first_innings_batter_runs[0], MatchSession.first_innings_batter_balls[0], MatchSession.first_innings_batter_runs[1], MatchSession.first_innings_batter_balls[1], MatchSession.team_b, MatchSession.batter_runs[0], MatchSession.batter_balls[0], MatchSession.batter_runs[1], MatchSession.batter_balls[1]]
 
 
 func _on_back_pressed() -> void:
