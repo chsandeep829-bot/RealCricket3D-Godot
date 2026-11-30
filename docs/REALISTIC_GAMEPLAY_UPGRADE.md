@@ -35,7 +35,7 @@ MainStadium (Node3D)
 └── HUD (CanvasLayer)
 ```
 
-The current practice-ground script now adds its `GroundBody` StaticBody3D to the `pitch` group and assigns `pitch_type=flat` at startup. The ball reads this metadata on contact. The current single ground collision covers the whole playing surface; a dedicated pitch collider and pitch-type selector are preferable before using different outfield and pitch materials.
+The current practice-ground script adds its `GroundBody` StaticBody3D to the `pitch` group and assigns the selected `pitch_surface_type` (`flat`, `green` or `dusty`) at startup. Choose the surface in the PracticeGround Inspector. The ball reads this metadata on contact. The current single ground collision covers the whole playing surface; a dedicated pitch collider and pitch-type selector are preferable before using different outfield and pitch materials.
 
 ### Cricket ball
 
@@ -65,7 +65,7 @@ Batter (CharacterBody3D)
 └── BattingController (Node) [scripts/batting_controller.gd]
 ```
 
-The procedural batter now creates a `SweetSpot` Marker3D under its bat and attaches the reusable controller node with its batter and marker references assigned. The controller's `strike(ball)` method returns a Dictionary with hit, quality, power, launch angle and direction. The existing practice-ground callback still uses the legacy shot impulse; do not call both shot paths for the same delivery. Wiring the new controller into the match callback is a separate integration/validation step.
+The procedural batter now creates a `SweetSpot` Marker3D under its bat and attaches the reusable controller node with its batter and marker references assigned. The controller's `strike(ball)` method returns a Dictionary with hit, quality, power, launch angle and direction. The practice-ground match callback now starts the controller on shot input and calls `strike(ball)` on bat contact. The legacy impulse remains only as a fallback if the controller rejects the contact. The four-camera rig is also switched by run-up, delivery, hit and boundary-chase events.
 
 ## AnimationTree
 
