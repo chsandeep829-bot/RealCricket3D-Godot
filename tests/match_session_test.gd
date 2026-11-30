@@ -31,6 +31,17 @@ func _run_tests() -> void:
 	_expect(not session.is_bowled_dismissal_allowed("none", true), "free hit prevents bowled")
 	_expect(not session.is_bowled_dismissal_allowed("no_ball", true), "no-ball free-hit combination")
 
+
+	_expect(session.is_legal_bowling_delivery("none"), "normal delivery counts as legal")
+	_expect(not session.is_legal_bowling_delivery("wide"), "wide does not count as legal")
+	_expect(not session.is_legal_bowling_delivery("no_ball"), "no-ball does not count as legal")
+	_expect(session.bowler_conceded_runs(5, 1, 0) == 4, "bye excluded from bowler conceded runs")
+	_expect(session.bowler_conceded_runs(6, 0, 1) == 5, "leg-bye excluded from bowler conceded runs")
+	_expect(session.bowler_conceded_runs(2, 4, 0) == 0, "bowler conceded runs never negative")
+	_expect(session.is_bowler_wicket("Bowled"), "bowled credited to bowler")
+	_expect(session.is_bowler_wicket("Caught"), "caught credited to bowler")
+	_expect(not session.is_bowler_wicket("Run out"), "run out not credited to bowler")
+
 	session.format = "T10"
 	_expect(session.overs_limit() == 10, "T10 over limit")
 	session.format = "T20"
