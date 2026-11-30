@@ -18,16 +18,30 @@ var leg_byes: int = 0
 var first_innings_wickets: int = 0
 var first_innings_balls: int = 0
 var first_innings_extras: int = 0
-var batter_runs := [0, 0]
-var batter_balls := [0, 0]
-var first_innings_batter_runs := [0, 0]
-var first_innings_batter_balls := [0, 0]
+var batter_names := ["Batter 01", "Batter 02", "Batter 03", "Batter 04", "Batter 05", "Batter 06", "Batter 07", "Batter 08", "Batter 09", "Batter 10", "Batter 11"]
+var batter_runs := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var batter_balls := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var first_innings_batter_runs := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var first_innings_batter_balls := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+var batter_slot_indices := [0, 1]
+var next_batter_index: int = 2
 var striker_index: int = 0
 var delivery_log: Array[String] = []
 var first_innings_delivery_log: Array[String] = []
 
 func is_bowled_dismissal_allowed(extra_type: String, free_hit: bool) -> bool:
 	return extra_type != "no_ball" and not free_hit
+
+func batter_for_slot(slot: int) -> int:
+	return batter_slot_indices[clampi(slot, 0, 1)]
+
+func replace_dismissed_batter(slot: int) -> int:
+	if next_batter_index >= batter_names.size():
+		return -1
+	var incoming_index := next_batter_index
+	batter_slot_indices[clampi(slot, 0, 1)] = incoming_index
+	next_batter_index += 1
+	return incoming_index
 
 func overs_limit() -> int:
 	match format:
@@ -54,10 +68,12 @@ func reset_match() -> void:
 	first_innings_wickets = 0
 	first_innings_balls = 0
 	first_innings_extras = 0
-	batter_runs = [0, 0]
-	batter_balls = [0, 0]
-	first_innings_batter_runs = [0, 0]
-	first_innings_batter_balls = [0, 0]
+	batter_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	batter_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	first_innings_batter_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	first_innings_batter_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	batter_slot_indices = [0, 1]
+	next_batter_index = 2
 	striker_index = 0
 	delivery_log.clear()
 	first_innings_delivery_log.clear()
@@ -80,6 +96,8 @@ func begin_second_innings() -> void:
 	runs = 0
 	wickets = 0
 	balls = 0
-	batter_runs = [0, 0]
-	batter_balls = [0, 0]
+	batter_runs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	batter_balls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	batter_slot_indices = [0, 1]
+	next_batter_index = 2
 	striker_index = 0
