@@ -101,7 +101,7 @@ func strike(ball: CricketBall) -> Dictionary:
 	ball.linear_velocity = Vector3.ZERO
 	ball.angular_velocity = Vector3.ZERO
 	ball.sleeping = false
-	ball.apply_impulse(direction * power, offset)
+	ball.apply_impulse(direction * power, -offset)
 
 	swing_active = false
 	return {
