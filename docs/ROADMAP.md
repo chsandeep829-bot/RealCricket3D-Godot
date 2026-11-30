@@ -41,6 +41,9 @@
 - [x] Free-hit state after no-ball; catches and bowled dismissals disabled on the free hit
 - [x] Two-innings limited-overs chase flow for quick matches (T10/T20/ODI; Test uses a 90-over innings cap in this prototype)
 - [x] Target-based chase completion and basic match result display
+- [x] Track wides, no-balls, byes and leg-byes in innings totals
+- [x] Preserve first-innings wickets, legal balls and extras for the match summary
+- [x] Display both innings runs, wickets and overs plus second-innings extras in the result HUD
 - [ ] Validate extras, free-hit dismissal restrictions and innings transitions with automated match simulation tests
 
 ## Graphics and audio
@@ -66,3 +69,8 @@ The current GitHub Actions validation checks Godot project import, headless star
 ## Extras implementation note
 
 Wides and no-balls are currently introduced by a deterministic practice-build delivery pattern to make the rules testable. They award one extra and do not increment the legal-ball count. A no-ball sets a free-hit flag for the next legal delivery; caught and bowled dismissals are suppressed on that delivery. This is a gameplay prototype, not yet a full umpire/rules implementation. Keeper-edge dismissals, realistic body-contact leg-byes, user-completed bye running, overthrow scoring and penalty runs remain outstanding. Bye and leg-bye test deliveries currently award one run on keeper collection; they are deterministic test cases rather than full rule simulation.
+
+
+## Match summary milestone
+
+The shared match session now tracks wides, no-balls, byes and leg-byes separately, preserves first-innings wickets and legal-ball count at the innings break, and displays a compact two-innings result summary. This is a team-level scorecard only; individual batter/bowler figures, fall of wickets and full extras attribution remain future work.
