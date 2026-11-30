@@ -6,6 +6,11 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	var session = load("res://scripts/match_session.gd").new()
 
+	assert(session.is_bowled_dismissal_allowed("none", false))
+	assert(not session.is_bowled_dismissal_allowed("no_ball", false))
+	assert(not session.is_bowled_dismissal_allowed("none", true))
+	assert(not session.is_bowled_dismissal_allowed("no_ball", true))
+
 	session.format = "T10"
 	assert(session.overs_limit() == 10)
 	session.format = "T20"
