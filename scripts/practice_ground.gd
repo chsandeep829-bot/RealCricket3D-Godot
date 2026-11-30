@@ -453,6 +453,7 @@ func _finish_innings() -> void:
 	if is_instance_valid(ball):
 		ball.queue_free()
 	if MatchSession.mode == "quick" and MatchSession.innings == 1:
+		delivery_resolving = false
 		MatchSession.begin_second_innings()
 		innings_finished = false
 		delivery_number = 0
@@ -465,10 +466,17 @@ func _finish_innings() -> void:
 		await get_tree().create_timer(2.0).timeout
 		_start_bowling_sequence()
 	else:
-		_finish_match(false)
+		if MatchSession.mode == "practice":
+			match_finished = true
+			message_label.text = "PRACTICE SESSION COMPLETE — %d/%d" % [MatchSession.runs, MatchSession.wickets]
+			score_label.text = "PRACTICE COMPLETE  •  %d RUNS" % MatchSession.runs
+			delivery_resolving = false
+		else:
+			_finish_match(false)
 
 func _finish_match(chased_successfully: bool) -> void:
 	match_finished = true
+	delivery_resolving = false
 	innings_finished = true
 	delivery_active = false
 	live_ball = false
