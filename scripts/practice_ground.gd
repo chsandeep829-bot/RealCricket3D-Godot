@@ -543,7 +543,7 @@ func _finish_match(chased_successfully: bool) -> void:
 	var second_overs := "%d.%d" % [int(MatchSession.balls / 6), MatchSession.balls % 6]
 	var extras := MatchSession.wides + MatchSession.no_balls + MatchSession.byes + MatchSession.leg_byes
 	score_label.text = "FINAL  %s %d/%d (%s)  |  %s %d/%d (%s)" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.first_innings_wickets, first_overs, MatchSession.team_b, MatchSession.runs, MatchSession.wickets, second_overs]
-	message_label.text += "\nExtras: %d (WD %d, NB %d, B %d, LB %d)" % [extras, MatchSession.wides, MatchSession.no_balls, MatchSession.byes, MatchSession.leg_byes]
+	message_label.text += "\n%s extras: %d  |  %s extras: %d (WD %d, NB %d, B %d, LB %d)" % [MatchSession.team_a, MatchSession.first_innings_extras, MatchSession.team_b, extras, MatchSession.wides, MatchSession.no_balls, MatchSession.byes, MatchSession.leg_byes]
 
 
 func _on_back_pressed() -> void:
