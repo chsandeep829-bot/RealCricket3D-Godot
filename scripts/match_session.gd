@@ -60,7 +60,7 @@ func record_fall_of_wicket(batter_name: String, dismissal_type: String) -> void:
 
 func fall_of_wickets_text(first_innings: bool = false) -> String:
 	var entries := first_innings_fall_of_wickets if first_innings else fall_of_wickets
-	return ", ".join(entries) if not entries.is_empty() else "—"
+	return PackedStringArray(entries).join(", ") if not entries.is_empty() else "—"
 
 func record_bowling_delivery(runs_conceded: int, legal_delivery: bool, bowler_wicket: bool) -> void:
 	bowler_runs_conceded += maxi(0, runs_conceded)
