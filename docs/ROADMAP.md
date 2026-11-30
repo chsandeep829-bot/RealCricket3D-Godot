@@ -25,7 +25,9 @@
 - [ ] Bowling run-up, release animation, seam/swing/spin controls
 - [x] Second batter at the non-striker end and animated crease-to-crease run action
 - [x] Non-boundary runs count only after both batters complete the exchange
-- [ ] Run-out timing, fielding pickup/throw and wicketkeeper interactions
+- [x] Nearest fielder chases the struck ball and attempts a ground pickup
+- [x] Fielded ball ends further running; active run at pickup can result in a run-out
+- [ ] Wicketkeeper throws, stump-target accuracy and advanced run-out timing
 - [ ] Catches, wicketkeeper, byes, leg-byes, wides and no-balls
 - [ ] Second innings, target/chase and match result flow
 - [ ] Gameplay balancing and automated match simulation tests
