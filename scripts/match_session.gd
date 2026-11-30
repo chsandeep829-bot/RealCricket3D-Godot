@@ -34,6 +34,8 @@ var next_batter_index: int = 2
 var striker_index: int = 0
 var delivery_log: Array[String] = []
 var first_innings_delivery_log: Array[String] = []
+var fall_of_wickets: Array[String] = []
+var first_innings_fall_of_wickets: Array[String] = []
 
 func is_bowled_dismissal_allowed(extra_type: String, free_hit: bool) -> bool:
 	return extra_type != "no_ball" and not free_hit
@@ -51,6 +53,10 @@ func replace_dismissed_batter(slot: int) -> int:
 	batter_slot_indices[clampi(slot, 0, 1)] = incoming_index
 	next_batter_index += 1
 	return incoming_index
+
+func record_fall_of_wicket(batter_name: String, dismissal_type: String) -> void:
+	var over_text := "%d.%d" % [int(balls / 6), balls % 6]
+	fall_of_wickets.append("%d-%d (%s, %s, %s)" % [wickets, runs, batter_name, dismissal_type, over_text])
 
 func record_bowling_delivery(runs_conceded: int, legal_delivery: bool, bowler_wicket: bool) -> void:
 	bowler_runs_conceded += maxi(0, runs_conceded)
@@ -103,6 +109,8 @@ func reset_match() -> void:
 	striker_index = 0
 	delivery_log.clear()
 	first_innings_delivery_log.clear()
+	fall_of_wickets.clear()
+	first_innings_fall_of_wickets.clear()
 
 func begin_second_innings() -> void:
 	first_innings_runs = runs
@@ -115,6 +123,8 @@ func begin_second_innings() -> void:
 	first_innings_batter_runs = batter_runs.duplicate()
 	first_innings_batter_balls = batter_balls.duplicate()
 	first_innings_delivery_log = delivery_log.duplicate()
+	first_innings_fall_of_wickets = fall_of_wickets.duplicate()
+	fall_of_wickets.clear()
 	delivery_log.clear()
 	wides = 0
 	no_balls = 0
