@@ -185,6 +185,7 @@ func _play_shot(shot_type: String, swipe_delta: Vector2) -> void:
 		else:
 			batting_controller.set_timing(RC3DBattingController.Timing.PERFECT)
 		batting_controller.set_joystick_input(Vector2(horizontal, swipe_delta.y / 420.0))
+		batting_controller.set_shot_style(shot_type)
 		batting_controller.begin_swing()
 	swing_pending = true
 	swing_used = true
