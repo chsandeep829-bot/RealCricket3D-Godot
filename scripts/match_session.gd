@@ -1,7 +1,40 @@
 extends Node
 
-# Lightweight session state shared between menu and match scenes.
+# Match state shared by menu, innings and result scenes.
 var mode: String = "practice"
+var format: String = "T20"
+var team_a: String = "INDIA"
+var team_b: String = "AUSTRALIA"
+var innings: int = 1
 var runs: int = 0
 var wickets: int = 0
 var balls: int = 0
+var first_innings_runs: int = 0
+var target: int = 0
+
+func overs_limit() -> int:
+	match format:
+		"T10":
+			return 10
+		"ODI":
+			return 50
+		"TEST":
+			return 90
+		_:
+			return 20
+
+func reset_match() -> void:
+	innings = 1
+	runs = 0
+	wickets = 0
+	balls = 0
+	first_innings_runs = 0
+	target = 0
+
+func begin_second_innings() -> void:
+	first_innings_runs = runs
+	target = first_innings_runs + 1
+	innings = 2
+	runs = 0
+	wickets = 0
+	balls = 0
