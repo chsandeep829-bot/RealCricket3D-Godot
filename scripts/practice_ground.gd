@@ -210,15 +210,16 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 			message_label.text = "BOWLED! The delivery hits the stumps — %d down." % (MatchSession.wickets + 1)
 		MatchSession.wickets += 1
 		AudioManager.play_effect("wicket")
+		if delivery_extra_type == "no_ball":
+			MatchSession.runs += 1
 	elif delivery_extra_type == "wide":
 		MatchSession.runs += 1
 		message_label.text = "WIDE! One extra run — this delivery does not count."
+	elif delivery_extra_type == "no_ball":
+		MatchSession.runs += 1
+		message_label.text = "NO-BALL! One extra run — next legal ball is a free hit."
 	elif keeper_collected:
-		if delivery_extra_type == "no_ball":
-			MatchSession.runs += 1
-			message_label.text = "NO-BALL! One extra run — next legal ball is a free hit."
-		else:
-			message_label.text = "KEEPER COLLECTS — no run completed."
+		message_label.text = "KEEPER COLLECTS — no run completed."
 	elif was_hit and is_instance_valid(ball):
 		var at_boundary: bool = absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0
 		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else completed_runs
