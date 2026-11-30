@@ -28,6 +28,7 @@
 - [x] Second batter at the non-striker end and animated crease-to-crease run action
 - [x] Non-boundary runs count only after both batters complete the exchange
 - [x] Nearest fielder chases the struck ball and attempts a ground pickup
+- [x] Restore fielders to their home positions for each delivery and select the initial chaser using a predicted landing point
 - [x] Fielded ball ends further running; active run at pickup can result in a run-out
 - [x] Prototype close-range airborne fielder catches with a catch animation and caught dismissal
 - [x] Dedicated wicketkeeper model behind the striker-end stumps
@@ -115,3 +116,8 @@ The match session records each dismissal with wicket number, team score, dismiss
 ## Bowling rotation milestone
 
 The match session now holds an eleven-player bowling roster with individual legal balls, runs conceded and wickets. At each completed legal over, the next eligible bowler is selected; the immediately previous over's bowler and bowlers who reached the format quota are skipped. Individual figures are preserved across the innings break and shown in the result summary. This is still a simplified rotation model: captain selection, tactical changes, bowler eligibility by player role and full multi-over match simulation remain future work.
+
+
+## Fielder positioning improvement
+
+Fielders now return to their authored home positions before each delivery. On a struck ball, the initial chaser is selected using a short velocity-based landing-point estimate rather than distance to the ball's current position. This is an early positioning improvement; it is not yet a full cricket fielding setup editor, tactical AI or coordinated multi-fielder coverage.
