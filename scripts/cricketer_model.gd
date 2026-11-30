@@ -6,6 +6,9 @@ extends Node3D
 
 var _front_arm: Node3D
 var _bat: MeshInstance3D
+var _bat_area: Area3D
+
+signal bat_contact(body: Node3D)
 
 func _ready() -> void:
 	_build_player()
@@ -56,6 +59,19 @@ func _build_player() -> void:
 		bat_mesh.size = Vector3(0.16, 1.0, 0.07)
 		_bat = _part(self, bat_mesh, Vector3(0.55, 0.92, 0.12), _mat(Color("#c99a55")))
 		_bat.rotation.z = deg_to_rad(-18.0)
+		# A temporary physical contact volume follows the bat during the swing.
+		_bat_area = Area3D.new()
+		_bat_area.name = "BatContactArea"
+		_bat_area.collision_layer = 0
+		_bat_area.collision_mask = 1
+		_bat_area.monitoring = false
+		_bat.add_child(_bat_area)
+		var bat_collision := CollisionShape3D.new()
+		var bat_shape := BoxShape3D.new()
+		bat_shape.size = Vector3(0.58, 1.05, 0.24)
+		bat_collision.shape = bat_shape
+		_bat_area.add_child(bat_collision)
+		_bat_area.body_entered.connect(_on_bat_body_entered)
 		_part(self, SphereMesh.new(), Vector3(0.39, 1.40, 0.02), pads, Vector3(0.20, 0.14, 0.17))
 	else:
 		_part(self, _capsule(0.10, 0.72), Vector3(-0.39, 1.34, 0), kit).rotation.z = deg_to_rad(-18.0)
@@ -63,10 +79,20 @@ func _build_player() -> void:
 		_part(self, BoxMesh.new(), Vector3(0, 0.10, 0), dark, Vector3(0.65, 0.18, 0.9))
 
 func play_batting_swing() -> void:
-	if not is_instance_valid(_front_arm) or not is_instance_valid(_bat):
+	if not is_instance_valid(_front_arm) or not is_instance_valid(_bat) or not is_instance_valid(_bat_area):
 		return
+	_bat_area.monitoring = true
 	var tween := create_tween()
 	tween.tween_property(_front_arm, "rotation:z", deg_to_rad(-95.0), 0.12)
 	tween.parallel().tween_property(_bat, "rotation:z", deg_to_rad(62.0), 0.12)
 	tween.tween_property(_front_arm, "rotation:z", 0.0, 0.24)
 	tween.parallel().tween_property(_bat, "rotation:z", deg_to_rad(-18.0), 0.24)
+	tween.finished.connect(_disable_bat_contact)
+
+func _disable_bat_contact() -> void:
+	if is_instance_valid(_bat_area):
+		_bat_area.monitoring = false
+
+func _on_bat_body_entered(body: Node3D) -> void:
+	if body is RigidBody3D:
+		bat_contact.emit(body)
