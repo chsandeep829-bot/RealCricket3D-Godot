@@ -87,7 +87,7 @@ func strike(ball: CricketBall) -> Dictionary:
 		quality
 	) * timing_power
 
-	var forward := batter.global_basis.z
+	var forward := Vector3(0.0, 0.0, -1.0)
 	var right := batter.global_basis.x
 	var horizontal := (
 		forward + right * (joystick_input.x + timing_lateral)
