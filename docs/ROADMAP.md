@@ -32,6 +32,7 @@
 - [x] Prototype close-range airborne fielder catches with a catch animation and caught dismissal
 - [x] Dedicated wicketkeeper model behind the striker-end stumps
 - [x] Keeper collection of safe, reachable deliveries passing behind the wicket line
+- [x] Lateral keeper gather animation with return to the central stance
 - [ ] Wicketkeeper throws, stump-target accuracy and advanced run-out timing
 - [ ] Keeper-edge dismissal detection, byes, leg-byes, wides and no-balls
 - [ ] Second innings, target/chase and match result flow
