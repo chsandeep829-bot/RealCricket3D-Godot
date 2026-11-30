@@ -7,6 +7,8 @@ const BALL_SCRIPT = preload("res://scripts/cricket_ball.gd")
 const BATTER_POSITION := Vector3(0.0, 0.0, 7.0)
 const WICKET_LINE_Z := 8.35
 
+@export_enum("flat", "green", "dusty") var pitch_surface_type := "flat"
+
 var ball: CricketBall
 var striker: Node3D
 var non_striker: Node3D
@@ -47,16 +49,15 @@ func _ready() -> void:
 	var pitch_body := get_node_or_null("GroundBody")
 	var camera_manager := get_node_or_null("CameraManager") as RC3DBroadcastCameraManager
 	if is_instance_valid(camera_manager):
-		camera_manager.cameras = [
-			get_node("CameraRig/BowlerRunUpCamera") as Camera3D,
-			get_node("CameraRig/BehindStumpsCamera") as Camera3D,
-			get_node("CameraRig/BallTrackingCamera") as Camera3D,
-			get_node("CameraRig/BoundaryChaseCamera") as Camera3D
-		]
+		camera_manager.cameras.clear()
+		camera_manager.cameras.append(get_node("CameraRig/BowlerRunUpCamera") as Camera3D)
+		camera_manager.cameras.append(get_node("CameraRig/BehindStumpsCamera") as Camera3D)
+		camera_manager.cameras.append(get_node("CameraRig/BallTrackingCamera") as Camera3D)
+		camera_manager.cameras.append(get_node("CameraRig/BoundaryChaseCamera") as Camera3D)
 		camera_manager.switch_to(1, true)
 	if pitch_body is StaticBody3D:
 		pitch_body.add_to_group("pitch")
-		pitch_body.set_meta("pitch_type", "flat")
+		pitch_body.set_meta("pitch_type", pitch_surface_type)
 	$HUD/ShotControls/Loft.pressed.connect(_on_loft_pressed)
 	$HUD/ShotControls/Stroke.pressed.connect(_on_stroke_pressed)
 	$HUD/ShotControls/Push.pressed.connect(_on_push_pressed)
