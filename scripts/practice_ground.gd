@@ -409,12 +409,39 @@ func _start_fielding_chase() -> void:
 			ball.angular_velocity = Vector3.ZERO
 			ball.freeze = true
 			if running_between_wickets:
-				run_out_on_delivery = true
-				message_label.text = "RUN OUT CHANCE! Fielder has collected the ball."
+				message_label.text = "QUICK THROW! Fielder targets the nearest stumps."
+				_attempt_run_out_throw(closest_fielder)
 			else:
 				live_ball = false
 				message_label.text = "FIELDER COLLECTS! Ball returned to the wicket."
 			return
+
+func _attempt_run_out_throw(fielder: Node3D) -> void:
+	if not is_instance_valid(ball) or not is_instance_valid(fielder):
+		return
+	if fielder.has_method("play_throw_action"):
+		fielder.call("play_throw_action")
+	var near_end_z := 8.6 if absf(fielder.global_position.z - 8.6) < absf(fielder.global_position.z + 8.6) else -8.6
+	var stump_target := Vector3(0.0, 0.55, near_end_z)
+	var throw_distance := fielder.global_position.distance_to(stump_target)
+	var flight_time := clampf(throw_distance / 20.0, 0.22, 0.62)
+	var start_position := ball.global_position
+	var end_position := stump_target
+	var throw_tween := create_tween()
+	throw_tween.set_parallel(true)
+	throw_tween.tween_property(ball, "global_position", end_position, flight_time)
+	throw_tween.tween_property(ball, "global_position:y", maxf(start_position.y, end_position.y) + 1.0, flight_time * 0.5)
+	throw_tween.chain().tween_property(ball, "global_position:y", end_position.y, flight_time * 0.5)
+	await throw_tween.finished
+	if not is_instance_valid(ball):
+		return
+	var stump_accuracy := Vector2(ball.global_position.x - stump_target.x, ball.global_position.z - stump_target.z).length()
+	if running_between_wickets and stump_accuracy <= 0.65:
+		run_out_on_delivery = true
+		message_label.text = "RUN OUT! Direct hit at the stumps."
+	else:
+		live_ball = false
+		message_label.text = "SAFE! The throw arrives after the crease run."
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
