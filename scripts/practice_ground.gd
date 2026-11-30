@@ -200,6 +200,8 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	await get_tree().create_timer(3.0 if was_hit else 1.0).timeout
 	while running_between_wickets:
 		await get_tree().process_frame
+	var runs_before_delivery: int = MatchSession.runs
+	var wickets_before_delivery: int = MatchSession.wickets
 	live_ball = false
 	if delivery_extra_type != "wide":
 		MatchSession.batter_balls[delivery_striker_index] += 1
@@ -267,6 +269,10 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 			message_label.text = "%d run(s) recorded." % runs
 	else:
 		message_label.text = "Dot ball — no runs."
+	var delivery_runs: int = MatchSession.runs - runs_before_delivery
+	var delivery_wicket: bool = MatchSession.wickets > wickets_before_delivery
+	var notation := _delivery_notation(delivery_runs, delivery_wicket)
+	MatchSession.delivery_log.append(notation)
 	if delivery_extra_type != "wide" and delivery_extra_type != "no_ball":
 		MatchSession.balls += 1
 	if delivery_extra_type == "no_ball":
@@ -274,6 +280,7 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	elif delivery_extra_type != "wide":
 		free_hit_active = false
 	_update_score()
+	message_label.text += "\\nLAST BALLS: " + _recent_ball_log(MatchSession.delivery_log)
 	if is_instance_valid(ball):
 		ball.queue_free()
 	if MatchSession.mode == "quick" and MatchSession.innings == 2 and MatchSession.runs >= MatchSession.target:
@@ -391,6 +398,29 @@ func _on_swing_pressed() -> void:
 func _on_spin_pressed() -> void:
 	bowling_style = "spin"
 	message_label.text = "Bowling style set to SPIN."
+
+func _delivery_notation(runs_scored: int, wicket: bool) -> String:
+	if wicket:
+		return "W"
+	match delivery_extra_type:
+		"wide":
+			return "WD"
+		"no_ball":
+			return "NB" if runs_scored <= 1 else "NB+%d" % (runs_scored - 1)
+		"bye":
+			return "B%d" % runs_scored
+		"leg_bye":
+			return "LB%d" % runs_scored
+	if runs_scored == 0:
+		return "."
+	return str(runs_scored)
+
+func _recent_ball_log(entries: Array[String]) -> String:
+	var recent: Array[String] = []
+	var start_index: int = maxi(0, entries.size() - 6)
+	for index in range(start_index, entries.size()):
+		recent.append(entries[index])
+	return "  ".join(recent)
 
 func _update_score() -> void:
 	var completed_overs: int = int(MatchSession.balls / 6)
@@ -561,6 +591,7 @@ func _finish_match(chased_successfully: bool) -> void:
 	score_label.text = "FINAL  %s %d/%d (%s)  |  %s %d/%d (%s)" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.first_innings_wickets, first_overs, MatchSession.team_b, MatchSession.runs, MatchSession.wickets, second_overs]
 	message_label.text += "\n%s extras: %d  |  %s extras: %d (WD %d, NB %d, B %d, LB %d)" % [MatchSession.team_a, MatchSession.first_innings_extras, MatchSession.team_b, extras, MatchSession.wides, MatchSession.no_balls, MatchSession.byes, MatchSession.leg_byes]
 	message_label.text += "\n%s batters: %d (%d), %d (%d)  |  %s batters: %d (%d), %d (%d)" % [MatchSession.team_a, MatchSession.first_innings_batter_runs[0], MatchSession.first_innings_batter_balls[0], MatchSession.first_innings_batter_runs[1], MatchSession.first_innings_batter_balls[1], MatchSession.team_b, MatchSession.batter_runs[0], MatchSession.batter_balls[0], MatchSession.batter_runs[1], MatchSession.batter_balls[1]]
+	message_label.text += "\\n%s last balls: %s  |  %s last balls: %s" % [MatchSession.team_a, _recent_ball_log(MatchSession.first_innings_delivery_log), MatchSession.team_b, _recent_ball_log(MatchSession.delivery_log)]
 
 
 func _on_back_pressed() -> void:
