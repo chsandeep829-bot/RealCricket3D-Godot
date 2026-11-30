@@ -39,6 +39,7 @@ var bowling_sequence_active := false
 var delivery_extra_type := "none"
 var delivery_striker_index := 0
 var delivery_striker_slot := 0
+var run_out_batter_slot := -1
 var free_hit_active := false
 
 func _ready() -> void:
@@ -216,7 +217,8 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 		else:
 			message_label.text = "BOWLED! The delivery hits the stumps — %d down." % (MatchSession.wickets + 1)
 		MatchSession.wickets += 1
-		var incoming_batter := MatchSession.replace_dismissed_batter(delivery_striker_slot)
+		var dismissed_slot := run_out_batter_slot if run_out_on_delivery and run_out_batter_slot >= 0 else delivery_striker_slot
+		var incoming_batter := MatchSession.replace_dismissed_batter(dismissed_slot)
 		if incoming_batter >= 0:
 			message_label.text += " %s comes in." % MatchSession.batter_names[incoming_batter]
 		AudioManager.play_effect("wicket")
@@ -316,6 +318,7 @@ func _spawn_ball() -> void:
 	fielding_caught = false
 	keeper_collected = false
 	run_out_on_delivery = false
+	run_out_batter_slot = -1
 	var new_ball := RigidBody3D.new()
 	new_ball.set_script(BALL_SCRIPT)
 	ball = new_ball as CricketBall
@@ -554,6 +557,7 @@ func _attempt_run_out_throw(fielder: Node3D) -> void:
 	var stump_accuracy := Vector2(ball.global_position.x - stump_target.x, ball.global_position.z - stump_target.z).length()
 	if running_between_wickets and stump_accuracy <= 0.65:
 		run_out_on_delivery = true
+		run_out_batter_slot = MatchSession.batter_slot_nearest_end(striker.position.z, non_striker.position.z, MatchSession.striker_index, near_end_z)
 		message_label.text = "RUN OUT! Direct hit at the stumps."
 	else:
 		live_ball = false
