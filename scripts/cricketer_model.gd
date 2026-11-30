@@ -96,6 +96,20 @@ func play_bowling_delivery() -> void:
 	tween.tween_property(_front_arm, "rotation:z", deg_to_rad(35.0), 0.14)
 	tween.tween_property(_front_arm, "rotation:z", 0.0, 0.22)
 
+func play_keeper_take(target_x: float) -> void:
+	if not is_instance_valid(_front_arm) or not is_instance_valid(_other_arm):
+		return
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "position:x", clampf(target_x, -1.15, 1.15), 0.12)
+	tween.parallel().tween_property(_front_arm, "rotation:z", deg_to_rad(-68.0), 0.14)
+	tween.parallel().tween_property(_other_arm, "rotation:z", deg_to_rad(68.0), 0.14)
+	tween.tween_interval(0.22)
+	tween.tween_property(_front_arm, "rotation:z", 0.0, 0.2)
+	tween.parallel().tween_property(_other_arm, "rotation:z", 0.0, 0.2)
+	tween.tween_property(self, "position:x", 0.0, 0.24)
+
 func play_catch_action() -> void:
 	if not is_instance_valid(_front_arm) or not is_instance_valid(_other_arm):
 		return
