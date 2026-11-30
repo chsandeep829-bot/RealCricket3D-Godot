@@ -35,7 +35,7 @@ MainStadium (Node3D)
 └── HUD (CanvasLayer)
 ```
 
-Add the ground collision body to the `pitch` group and set metadata `pitch_type` to `flat`, `green` or `dusty`. The current prototype's single ground collision covers the whole playing surface; a dedicated pitch collider is preferable before using different outfield and pitch materials.
+The current practice-ground script now adds its `GroundBody` StaticBody3D to the `pitch` group and assigns `pitch_type=flat` at startup. The ball reads this metadata on contact. The current single ground collision covers the whole playing surface; a dedicated pitch collider and pitch-type selector are preferable before using different outfield and pitch materials.
 
 ### Cricket ball
 
@@ -65,7 +65,7 @@ Batter (CharacterBody3D)
 └── BattingController (Node) [scripts/batting_controller.gd]
 ```
 
-Assign `batter`, `sweet_spot` and optional `animation_tree` in the controller Inspector. The controller's `strike(ball)` method returns a Dictionary with hit, quality, power, launch angle and direction. Call it once per valid bat contact.
+The procedural batter now creates a `SweetSpot` Marker3D under its bat and attaches the reusable controller node with its batter and marker references assigned. The controller's `strike(ball)` method returns a Dictionary with hit, quality, power, launch angle and direction. The existing practice-ground callback still uses the legacy shot impulse; do not call both shot paths for the same delivery. Wiring the new controller into the match callback is a separate integration/validation step.
 
 ## AnimationTree
 
