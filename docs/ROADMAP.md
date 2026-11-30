@@ -36,7 +36,8 @@
 - [x] Fielder throw animation and timed direct-hit run-out attempt at the nearest stumps
 - [ ] Wicketkeeper throws, stump-target accuracy and advanced run-out timing
 - [ ] Keeper-edge dismissal detection, byes, leg-byes, wides and no-balls
-- [ ] Second innings, target/chase and match result flow
+- [x] Two-innings limited-overs chase flow for quick matches (T10/T20/ODI; Test uses a 90-over innings cap in this prototype)
+- [x] Target-based chase completion and basic match result display
 - [ ] Gameplay balancing and automated match simulation tests
 
 ## Graphics and audio
