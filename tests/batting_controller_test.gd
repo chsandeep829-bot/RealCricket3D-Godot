@@ -38,7 +38,8 @@ func _run_tests() -> void:
 	_expect(perfect_result.get("hit", false), "sweet-spot contact is accepted")
 	_expect(is_equal_approx(float(perfect_result.get("quality", 0.0)), 1.0), "sweet-spot contact has maximum quality")
 	_expect(float(perfect_result.get("launch_angle", 0.0)) > 50.0, "loft shot produces a high launch angle")
-	_expect(Vector3(perfect_result.get("direction", Vector3.ZERO)).z < 0.0, "shot direction points toward the bowler end")
+	var perfect_direction: Vector3 = perfect_result.get("direction", Vector3.ZERO)
+	_expect(perfect_direction.z < 0.0, "shot direction points toward the bowler end")
 	_expect(not ball.delivery_active, "successful shot ends the delivery")
 
 	ball.delivery_active = true
