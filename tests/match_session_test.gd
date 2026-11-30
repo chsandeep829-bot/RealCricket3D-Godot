@@ -25,6 +25,7 @@ func _run_tests() -> void:
 	session.leg_byes = 2
 	session.batter_runs = [72, 41]
 	session.batter_balls = [58, 39]
+	session.delivery_log = ["1", ".", "4", "W"]
 	session.begin_second_innings()
 
 	assert(session.first_innings_runs == 126)
@@ -33,14 +34,17 @@ func _run_tests() -> void:
 	assert(session.first_innings_extras == 8)
 	assert(session.first_innings_batter_runs == [72, 41])
 	assert(session.first_innings_batter_balls == [58, 39])
+	assert(session.first_innings_delivery_log == ["1", ".", "4", "W"])
 	assert(session.target == 127)
 	assert(session.innings == 2)
 	assert(session.runs == 0 and session.wickets == 0 and session.balls == 0)
 	assert(session.wides == 0 and session.no_balls == 0 and session.byes == 0 and session.leg_byes == 0)
 	assert(session.batter_runs == [0, 0] and session.batter_balls == [0, 0])
+	assert(session.delivery_log.is_empty())
 
 	session.reset_match()
 	assert(session.innings == 1 and session.target == 0)
 	assert(session.first_innings_batter_runs == [0, 0])
+	assert(session.first_innings_delivery_log.is_empty())
 	print("MatchSession tests passed.")
 	quit()
