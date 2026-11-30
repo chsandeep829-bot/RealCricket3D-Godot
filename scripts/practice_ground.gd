@@ -288,6 +288,8 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	MatchSession.delivery_log.append(notation)
 	if delivery_extra_type != "wide" and delivery_extra_type != "no_ball":
 		MatchSession.balls += 1
+	if MatchSession.balls > 0 and MatchSession.balls % 6 == 0:
+		MatchSession.select_next_bowler()
 	if delivery_wicket:
 		MatchSession.record_fall_of_wicket(dismissed_batter_name, dismissal_type)
 	if delivery_extra_type == "no_ball":
@@ -619,6 +621,7 @@ func _finish_match(chased_successfully: bool) -> void:
 	score_label.text = "FINAL  %s %d/%d (%s)  |  %s %d/%d (%s)" % [MatchSession.team_a, MatchSession.first_innings_runs, MatchSession.first_innings_wickets, first_overs, MatchSession.team_b, MatchSession.runs, MatchSession.wickets, second_overs]
 	message_label.text += "\n%s extras: %d  |  %s extras: %d (WD %d, NB %d, B %d, LB %d)" % [MatchSession.team_a, MatchSession.first_innings_extras, MatchSession.team_b, extras, MatchSession.wides, MatchSession.no_balls, MatchSession.byes, MatchSession.leg_byes]
 	message_label.text += "\n%s bowling: O %s, R %d, W %d  |  %s bowling: O %s, R %d, W %d" % [MatchSession.team_b, MatchSession.bowler_overs_text(true), MatchSession.first_innings_bowler_runs_conceded, MatchSession.first_innings_bowler_wickets, MatchSession.team_a, MatchSession.bowler_overs_text(), MatchSession.bowler_runs_conceded, MatchSession.bowler_wickets]
+	message_label.text += "\n%s bowling card: %s  |  %s bowling card: %s" % [MatchSession.team_b, MatchSession.bowler_scorecard(true), MatchSession.team_a, MatchSession.bowler_scorecard()]
 	message_label.text += "\n%s batting: %s  |  %s batting: %s" % [MatchSession.team_a, _format_batter_scorecard(MatchSession.first_innings_batter_runs, MatchSession.first_innings_batter_balls), MatchSession.team_b, _format_batter_scorecard(MatchSession.batter_runs, MatchSession.batter_balls)]
 	message_label.text += "\nFall of wickets — %s: %s  |  %s: %s" % [MatchSession.team_a, MatchSession.fall_of_wickets_text(true), MatchSession.team_b, MatchSession.fall_of_wickets_text()]
 	message_label.text += "\n%s last balls: %s  |  %s last balls: %s" % [MatchSession.team_a, _recent_ball_log(MatchSession.first_innings_delivery_log), MatchSession.team_b, _recent_ball_log(MatchSession.delivery_log)]
