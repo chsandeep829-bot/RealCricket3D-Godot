@@ -17,6 +17,7 @@ var completed_runs := 0
 var fielders: Array[Node3D] = []
 var fielding_started := false
 var fielding_ball_collected := false
+var fielding_caught := false
 var run_out_on_delivery := false
 var run_tween: Tween
 var delivery_active := false
@@ -184,10 +185,12 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 	while running_between_wickets:
 		await get_tree().process_frame
 	live_ball = false
-	if was_wicket or run_out_on_delivery:
+	if was_wicket or run_out_on_delivery or fielding_caught:
 		if run_out_on_delivery:
 			MatchSession.runs += completed_runs
 			message_label.text = "RUN OUT! Fielder collects during the run — %d down." % (MatchSession.wickets + 1)
+		elif fielding_caught:
+			message_label.text = "CAUGHT! Fielder takes the catch — %d down." % (MatchSession.wickets + 1)
 		else:
 			message_label.text = "BOWLED! The delivery hits the stumps — %d down." % (MatchSession.wickets + 1)
 		MatchSession.wickets += 1
@@ -236,6 +239,7 @@ func _spawn_ball() -> void:
 	completed_runs = 0
 	fielding_started = false
 	fielding_ball_collected = false
+	fielding_caught = false
 	run_out_on_delivery = false
 	var new_ball := RigidBody3D.new()
 	new_ball.set_script(BALL_SCRIPT)
@@ -368,8 +372,22 @@ func _start_fielding_chase() -> void:
 		chase_elapsed += step_time
 		if not live_ball or not is_instance_valid(ball):
 			return
-		var pickup_distance := Vector2(closest_fielder.global_position.x - ball.global_position.x, closest_fielder.global_position.z - ball.global_position.z).length()
-		if pickup_distance <= 1.65 and ball.global_position.y <= 1.8:
+		var horizontal_distance := Vector2(closest_fielder.global_position.x - ball.global_position.x, closest_fielder.global_position.z - ball.global_position.z).length()
+		var ball_height := ball.global_position.y
+		var ball_speed := ball.linear_velocity.length()
+		if horizontal_distance <= 1.35 and ball_height >= 1.15 and ball_height <= 3.4 and ball_speed <= 13.5:
+			fielding_caught = true
+			fielding_ball_collected = true
+			ball.linear_velocity = Vector3.ZERO
+			ball.angular_velocity = Vector3.ZERO
+			ball.freeze = true
+			if closest_fielder.has_method("play_catch_action"):
+				closest_fielder.call("play_catch_action")
+			live_ball = false
+			running_between_wickets = false
+			message_label.text = "TAKEN! The fielder holds the catch."
+			return
+		if horizontal_distance <= 1.65 and ball_height <= 1.8:
 			fielding_ball_collected = true
 			ball.linear_velocity = Vector3.ZERO
 			ball.angular_velocity = Vector3.ZERO
