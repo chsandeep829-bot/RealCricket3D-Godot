@@ -16,13 +16,16 @@
 - [x] Batting contact window with height, line and timing quality checks
 - [x] Batting swing animation hook
 - [x] Prototype scoring, wicket detection, overs and innings-end condition
+- [x] Replace distance-estimated singles/doubles with completed batter-run exchanges
 - [x] Defensive/short shots can score zero runs instead of always awarding a run
 - [x] Runtime-generated original delivery, bat, boundary and wicket sound effects
 - [x] Procedurally generated looping crowd ambience with a crowd-volume toggle API
 - [x] Swing-window bat collision volume and bat-to-rigid-body overlap callback
 - [ ] Physically tuned bat impulse, shot-direction calibration and device-verified contact
 - [ ] Bowling run-up, release animation, seam/swing/spin controls
-- [ ] Running between wickets, calling, run-outs and fielding
+- [x] Second batter at the non-striker end and animated crease-to-crease run action
+- [x] Non-boundary runs count only after both batters complete the exchange
+- [ ] Run-out timing, fielding pickup/throw and wicketkeeper interactions
 - [ ] Catches, wicketkeeper, byes, leg-byes, wides and no-balls
 - [ ] Second innings, target/chase and match result flow
 - [ ] Gameplay balancing and automated match simulation tests
