@@ -5,6 +5,7 @@ extends Node3D
 @export var kit_color: Color = Color("#f47718")
 
 var _front_arm: Node3D
+var _other_arm: Node3D
 var _bat: MeshInstance3D
 var _bat_area: Area3D
 
@@ -78,7 +79,10 @@ func _build_player() -> void:
 		_front_arm.position = Vector3(0.38, 1.58, 0)
 		add_child(_front_arm)
 		_part(_front_arm, _capsule(0.10, 0.72), Vector3(0.0, -0.24, 0), skin).rotation.z = deg_to_rad(12.0)
-		_part(self, _capsule(0.10, 0.72), Vector3(-0.39, 1.34, 0), kit).rotation.z = deg_to_rad(-18.0)
+		_other_arm = Node3D.new()
+		_other_arm.position = Vector3(-0.38, 1.58, 0)
+		add_child(_other_arm)
+		_part(_other_arm, _capsule(0.10, 0.72), Vector3(0.0, -0.24, 0), skin).rotation.z = deg_to_rad(-12.0)
 		_part(self, BoxMesh.new(), Vector3(0, 0.10, 0), dark, Vector3(0.65, 0.18, 0.9))
 
 
@@ -91,6 +95,18 @@ func play_bowling_delivery() -> void:
 	tween.tween_property(_front_arm, "rotation:z", deg_to_rad(-145.0), 0.16)
 	tween.tween_property(_front_arm, "rotation:z", deg_to_rad(35.0), 0.14)
 	tween.tween_property(_front_arm, "rotation:z", 0.0, 0.22)
+
+func play_catch_action() -> void:
+	if not is_instance_valid(_front_arm) or not is_instance_valid(_other_arm):
+		return
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_BACK)
+	tween.set_ease(Tween.EASE_OUT)
+	tween.tween_property(_front_arm, "rotation:z", deg_to_rad(-72.0), 0.18)
+	tween.parallel().tween_property(_other_arm, "rotation:z", deg_to_rad(72.0), 0.18)
+	tween.tween_interval(0.25)
+	tween.tween_property(_front_arm, "rotation:z", 0.0, 0.22)
+	tween.parallel().tween_property(_other_arm, "rotation:z", 0.0, 0.22)
 
 func play_batting_swing() -> void:
 	if not is_instance_valid(_front_arm) or not is_instance_valid(_bat) or not is_instance_valid(_bat_area):
