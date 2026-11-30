@@ -33,6 +33,8 @@ var pending_shot_direction := Vector3.ZERO
 var pending_shot_power := 0.0
 var bowling_style := "pace"
 var bowler: Node3D
+var wicketkeeper: Node3D
+var keeper_collected := false
 var bowling_sequence_active := false
 
 func _ready() -> void:
@@ -60,6 +62,7 @@ func _ready() -> void:
 	$HUD/SwingButton.pressed.connect(_on_swing_pressed)
 	$HUD/SpinButton.pressed.connect(_on_spin_pressed)
 	bowler = get_node_or_null("StadiumGenerator/Bowler")
+	wicketkeeper = get_node_or_null("StadiumGenerator/Wicketkeeper")
 	_update_score()
 	_start_bowling_sequence()
 
@@ -72,10 +75,18 @@ func _physics_process(_delta: float) -> void:
 		ball.mark_as_dead()
 		message_label.text = "BOWLED! The ball hits the stumps."
 		_resolve_delivery(false, 0.0, true)
-	elif p.z > 9.2 or absf(p.x) > 18.0 or p.y < -1.0:
+	elif p.z >= 9.15 and p.z <= 10.9 and absf(p.x) <= 1.35 and p.y >= 0.25 and p.y <= 2.8 and is_instance_valid(wicketkeeper):
+		delivery_active = false
+		keeper_collected = true
+		ball.mark_as_dead()
+		if wicketkeeper.has_method("play_catch_action"):
+			wicketkeeper.call("play_catch_action")
+		message_label.text = "WICKETKEEPER! Clean take behind the stumps."
+		_resolve_delivery(false, 0.0, false)
+	elif p.z > 11.0 or absf(p.x) > 18.0 or p.y < -1.0:
 		delivery_active = false
 		ball.mark_as_dead()
-		message_label.text = "Dot ball — beaten by the delivery."
+		message_label.text = "Ball past the keeper — dead ball."
 		_resolve_delivery(false, 0.0, false)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -195,6 +206,8 @@ func _resolve_delivery(was_hit: bool, quality: float, was_wicket: bool = false) 
 			message_label.text = "BOWLED! The delivery hits the stumps — %d down." % (MatchSession.wickets + 1)
 		MatchSession.wickets += 1
 		AudioManager.play_effect("wicket")
+	elif keeper_collected:
+		message_label.text = "KEEPER COLLECTS — no run completed."
 	elif was_hit and is_instance_valid(ball):
 		var at_boundary: bool = absf(ball.global_position.x) >= 15.0 or absf(ball.global_position.z) >= 15.0
 		var runs := 6 if at_boundary and ball.global_position.y > 0.55 else 4 if at_boundary else completed_runs
@@ -240,6 +253,7 @@ func _spawn_ball() -> void:
 	fielding_started = false
 	fielding_ball_collected = false
 	fielding_caught = false
+	keeper_collected = false
 	run_out_on_delivery = false
 	var new_ball := RigidBody3D.new()
 	new_ball.set_script(BALL_SCRIPT)
