@@ -260,16 +260,16 @@ func _cycle_team_b() -> void:
 
 func _start_match() -> void:
 	MatchSession.mode = "quick"
-	MatchSession.runs = 0
-	MatchSession.wickets = 0
-	MatchSession.balls = 0
+	MatchSession.format = selected_format
+	MatchSession.team_a = selected_team_a
+	MatchSession.team_b = selected_team_b
+	MatchSession.reset_match()
 	get_tree().change_scene_to_file("res://scenes/practice_ground.tscn")
 
 func _start_practice() -> void:
 	MatchSession.mode = "practice"
-	MatchSession.runs = 0
-	MatchSession.wickets = 0
-	MatchSession.balls = 0
+	MatchSession.format = "T20"
+	MatchSession.reset_match()
 	get_tree().change_scene_to_file("res://scenes/practice_ground.tscn")
 
 func _add_photo_card(rect: Rect2, eyebrow: String, heading: String, description: String, accent: Color, action: String, callback: Callable) -> void:
