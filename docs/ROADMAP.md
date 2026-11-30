@@ -103,4 +103,4 @@ The active bowler now receives prototype figures for legal balls, runs conceded 
 
 ## Run-out batter attribution
 
-Direct-hit run-outs now identify which of the two active batters is nearest the targeted crease at the time of the throw, and replace that batter in the batting order. The scoring batter remains the striker who faced the delivery. Automated helper tests cover both ends and strike rotation. The model remains a simplified prototype and does not yet implement full crease-grounding or umpire decision logic.
+Direct-hit run-outs now identify which of the two active batters is nearest the targeted crease at the time of the throw, and replace that batter in the batting order. The scoring batter remains the striker who faced the delivery. The final wicket does not introduce an eleventh batter. Automated helper tests cover both ends and strike rotation. The model remains a simplified prototype and does not yet implement full crease-grounding or umpire decision logic.
