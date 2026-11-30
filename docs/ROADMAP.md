@@ -44,11 +44,11 @@
 - [x] Track wides, no-balls, byes and leg-byes in innings totals
 - [x] Preserve first-innings wickets, legal balls and extras for the match summary
 - [x] Display both innings runs, wickets and overs plus second-innings extras in the result HUD
-- [x] Track individual batter runs and balls faced across each innings
+- [x] Track individual batter runs and balls faced across an eleven-player batting order, including incoming batters after wickets
 - [x] Preserve first-innings batter figures for the final result
 - [x] Credit bat runs correctly when a no-ball is struck
 - [x] Add automated MatchSession tests for format limits, innings reset, extras, batter figures, delivery-log preservation and free-hit bowled restrictions
-- [ ] Validate extras and free-hit dismissal restrictions through full automated ball-by-ball match simulation
+- [ ] Validate extras, free-hit restrictions and incoming-batter transitions through full automated ball-by-ball match simulation
 
 ## Graphics and audio
 - [ ] Production-quality artist-made player models, skeleton rigs and animation library
@@ -89,3 +89,8 @@ The current two-batter prototype records each batter's runs and balls faced, rot
 ## Ball-by-ball log milestone
 
 The match session now records compact delivery notation for each resolved ball (dot, runs, boundary totals, wicket, wide, no-ball, bye and leg-bye). The first-innings log is snapshotted at the innings break, and the HUD/result summary shows up to the six most recent entries for each innings. Automated MatchSession tests verify that the log is preserved at the break and cleared on a new match. This remains a compact event log, not a full commentary feed or official scorebook.
+
+
+## Eleven-player batting-order foundation
+
+The match session now maintains an eleven-entry batting scorecard, maps the two on-field batting positions to player indices, and selects the next unused batter when the current striker is dismissed. Innings transitions preserve all first-innings batting figures and reset the incoming-batter pointer for the chasing side. The 3D scene still renders only the two active batter models; full eleven-player presentation, dismissal-end attribution for run-outs, and complete bowling/fielding statistics remain outstanding.
