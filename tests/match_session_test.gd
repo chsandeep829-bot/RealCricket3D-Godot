@@ -57,6 +57,14 @@ func _run_tests() -> void:
 	session.batter_runs = [72, 41, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	session.batter_balls = [58, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	session.delivery_log = ["1", ".", "4", "W"]
+	session.wickets = 1
+	session.runs = 20
+	session.balls = 12
+	session.record_fall_of_wicket("Batter 01", "Bowled")
+	_expect(session.fall_of_wickets_text() == "1-20 (Batter 01, Bowled, 2.0)", "fall-of-wicket notation")
+	session.wickets = 4
+	session.runs = 126
+	session.balls = 113
 	session.begin_second_innings()
 
 	_expect(session.first_innings_runs == 126, "first innings total preserved")
@@ -70,6 +78,8 @@ func _run_tests() -> void:
 	_expect(session.first_innings_batter_balls[0] == 58 and session.first_innings_batter_balls[1] == 39, "first innings batter balls preserved")
 	_expect(session.first_innings_batter_runs.size() == 11, "full first innings batting card preserved")
 	_expect(session.first_innings_delivery_log == ["1", ".", "4", "W"], "first innings delivery log preserved")
+	_expect(session.first_innings_fall_of_wickets == ["1-20 (Batter 01, Bowled, 2.0)"], "first innings fall of wickets preserved")
+	_expect(session.fall_of_wickets.is_empty(), "second innings fall of wickets reset")
 	_expect(session.target == 127, "chase target")
 	_expect(session.innings == 2, "second innings state")
 	_expect(session.runs == 0 and session.wickets == 0 and session.balls == 0, "second innings totals reset")
@@ -83,6 +93,7 @@ func _run_tests() -> void:
 	_expect(session.innings == 1 and session.target == 0, "new match reset")
 	_expect(session.first_innings_batter_runs.size() == 11 and session.first_innings_batter_runs[0] == 0, "new match scorecard reset")
 	_expect(session.first_innings_delivery_log.is_empty(), "new match delivery log reset")
+	_expect(session.first_innings_fall_of_wickets.is_empty() and session.fall_of_wickets.is_empty(), "new match fall of wickets reset")
 	_expect(session.first_innings_bowler_legal_balls == 0 and session.first_innings_bowler_runs_conceded == 0 and session.first_innings_bowler_wickets == 0, "new match bowling figures reset")
 
 	if failed:
