@@ -44,6 +44,9 @@
 - [x] Track wides, no-balls, byes and leg-byes in innings totals
 - [x] Preserve first-innings wickets, legal balls and extras for the match summary
 - [x] Display both innings runs, wickets and overs plus second-innings extras in the result HUD
+- [x] Track individual batter runs and balls faced across each innings
+- [x] Preserve first-innings batter figures for the final result
+- [x] Credit bat runs correctly when a no-ball is struck
 - [ ] Validate extras, free-hit dismissal restrictions and innings transitions with automated match simulation tests
 
 ## Graphics and audio
@@ -74,3 +77,8 @@ Wides and no-balls are currently introduced by a deterministic practice-build de
 ## Match summary milestone
 
 The shared match session now tracks wides, no-balls, byes and leg-byes separately, preserves first-innings wickets and legal-ball count at the innings break, and displays a compact two-innings result summary. This is a team-level scorecard only; individual batter/bowler figures, fall of wickets and full extras attribution remain future work.
+
+
+## Batter figures and no-ball scoring
+
+The current two-batter prototype records each batter's runs and balls faced, rotates the strike after completed runs, and preserves both batters' first-innings figures. A no-ball hit now adds the one-run no-ball extra plus the bat runs, while the batter receives only the bat runs. Wide deliveries are excluded from balls faced; no-balls are included. These figures are limited to the two batter slots in the prototype and are not yet a complete eleven-player batting card.
