@@ -67,6 +67,7 @@ func begin_second_innings() -> void:
 	first_innings_batter_runs = batter_runs.duplicate()
 	first_innings_batter_balls = batter_balls.duplicate()
 	first_innings_delivery_log = delivery_log.duplicate()
+	delivery_log.clear()
 	wides = 0
 	no_balls = 0
 	byes = 0
