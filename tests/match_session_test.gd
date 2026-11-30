@@ -35,6 +35,12 @@ func _run_tests() -> void:
 	_expect(session.overs_limit() == 90, "prototype Test over limit")
 
 	session.reset_match()
+	session.record_bowling_delivery(1, true, false)
+	session.record_bowling_delivery(4, true, true)
+	session.record_bowling_delivery(1, false, false)
+	_expect(session.bowler_legal_balls == 2, "bowler legal balls exclude wides/no-balls")
+	_expect(session.bowler_runs_conceded == 6, "bowler conceded runs")
+	_expect(session.bowler_wickets == 1, "bowler wicket count")
 	session.runs = 126
 	session.wickets = 4
 	session.balls = 113
@@ -50,6 +56,9 @@ func _run_tests() -> void:
 	_expect(session.first_innings_runs == 126, "first innings total preserved")
 	_expect(session.first_innings_wickets == 4, "first innings wickets preserved")
 	_expect(session.first_innings_balls == 113, "first innings balls preserved")
+	_expect(session.first_innings_bowler_legal_balls == 2, "first innings bowler balls preserved")
+	_expect(session.first_innings_bowler_runs_conceded == 6, "first innings bowler runs preserved")
+	_expect(session.first_innings_bowler_wickets == 1, "first innings bowler wickets preserved")
 	_expect(session.first_innings_extras == 8, "first innings extras preserved")
 	_expect(session.first_innings_batter_runs[0] == 72 and session.first_innings_batter_runs[1] == 41, "first innings batter runs preserved")
 	_expect(session.first_innings_batter_balls[0] == 58 and session.first_innings_batter_balls[1] == 39, "first innings batter balls preserved")
@@ -62,11 +71,13 @@ func _run_tests() -> void:
 	_expect(session.batter_runs.size() == 11 and session.batter_balls.size() == 11, "second innings full batting card")
 	_expect(session.batter_slot_indices == [0, 1] and session.next_batter_index == 2, "second innings batting order reset")
 	_expect(session.delivery_log.is_empty(), "second innings delivery log reset")
+	_expect(session.bowler_legal_balls == 0 and session.bowler_runs_conceded == 0 and session.bowler_wickets == 0, "second innings bowling figures reset")
 
 	session.reset_match()
 	_expect(session.innings == 1 and session.target == 0, "new match reset")
 	_expect(session.first_innings_batter_runs.size() == 11 and session.first_innings_batter_runs[0] == 0, "new match scorecard reset")
 	_expect(session.first_innings_delivery_log.is_empty(), "new match delivery log reset")
+	_expect(session.first_innings_bowler_legal_balls == 0 and session.first_innings_bowler_runs_conceded == 0 and session.first_innings_bowler_wickets == 0, "new match bowling figures reset")
 
 	if failed:
 		push_error("MatchSession tests failed.")
