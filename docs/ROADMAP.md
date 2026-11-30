@@ -33,6 +33,7 @@
 - [x] Dedicated wicketkeeper model behind the striker-end stumps
 - [x] Keeper collection of safe, reachable deliveries passing behind the wicket line
 - [x] Lateral keeper gather animation with return to the central stance
+- [x] Fielder throw animation and timed direct-hit run-out attempt at the nearest stumps
 - [ ] Wicketkeeper throws, stump-target accuracy and advanced run-out timing
 - [ ] Keeper-edge dismissal detection, byes, leg-byes, wides and no-balls
 - [ ] Second innings, target/chase and match result flow
